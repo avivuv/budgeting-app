@@ -49,7 +49,7 @@ describe('useApiForm', () => {
         });
     });
 
-    it('lets other errors through and clears old messages on the next try', async () => {
+    it('shows any other failure as a general message instead of failing silently', async () => {
         const form = useApiForm({ amount: '' });
         await form.submit(() =>
             Promise.reject(
@@ -57,10 +57,23 @@ describe('useApiForm', () => {
             ),
         );
 
-        await expect(
-            form.submit(() => Promise.reject(new ApiError(500))),
-        ).rejects.toBeInstanceOf(ApiError);
-        expect(form.errors.value).toEqual({});
+        const result = await form.submit(() =>
+            Promise.reject(
+                new ApiError(400, {
+                    message: 'Endpoint ini hanya untuk web.',
+                }),
+            ),
+        );
+
+        expect(result).toBeUndefined();
+        expect(form.errors.value).toEqual({
+            general: 'Endpoint ini hanya untuk web.',
+        });
+
+        await form.submit(() => Promise.reject(new Error('boom')));
+        expect(form.errors.value).toEqual({
+            general: 'Terjadi kesalahan. Coba lagi.',
+        });
     });
 
     it('ignores a second submit while the first is running (double tap)', async () => {

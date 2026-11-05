@@ -59,6 +59,14 @@ export function toApiError(status: number, body: unknown): ApiError {
         typeof body === 'object' && body !== null ? body : {}
     ) as ApiErrorBody;
 
+    if (status >= 500) {
+        // The framework's own text ("Server Error") is not for users.
+        return new ApiError(status, {
+            ...data,
+            message: 'Terjadi kesalahan di server. Coba lagi sebentar lagi.',
+        });
+    }
+
     return status === 422
         ? new ApiValidationError(data)
         : new ApiError(status, data);

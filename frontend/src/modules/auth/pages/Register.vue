@@ -83,6 +83,8 @@ async function submit(): Promise<void> {
             <InputError :message="form.errors.value.password_confirmation" />
         </div>
 
+        <InputError :message="form.errors.value.general" />
+
         <Button type="submit" class="w-full" :disabled="form.processing.value">
             <Spinner v-if="form.processing.value" />
             Daftar

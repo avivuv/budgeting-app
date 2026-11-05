@@ -67,6 +67,8 @@ async function submit(): Promise<void> {
             <InputError :message="form.errors.value.period_start_day" />
         </div>
 
+        <InputError :message="form.errors.value.general" />
+
         <Button type="submit" class="w-full" :disabled="form.processing.value">
             <Spinner v-if="form.processing.value" />
             Buat keluarga

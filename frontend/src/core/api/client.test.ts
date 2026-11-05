@@ -185,3 +185,16 @@ describe('api client', () => {
         }
     });
 });
+
+describe('server errors', () => {
+    it('are explained in Indonesian, not with the framework text', async () => {
+        answer = () => json(500, { message: 'Server Error' });
+
+        await expect(
+            api.get('/wallets', { quiet: true }),
+        ).rejects.toMatchObject({
+            status: 500,
+            message: 'Terjadi kesalahan di server. Coba lagi sebentar lagi.',
+        });
+    });
+});

@@ -1,6 +1,6 @@
 import { reactive, ref } from 'vue';
 import type { Ref, UnwrapRef } from 'vue';
-import { ApiValidationError } from './errors';
+import { ApiError, ApiValidationError } from './errors';
 
 /*
  * Form state for an API call (docs/15 §9): values, `processing`, and the
@@ -44,7 +44,16 @@ export function useApiForm<T extends object>(initial: T): ApiForm<T> {
                 return undefined;
             }
 
-            throw error;
+            // Any other refusal (server error, offline, rate limit, …) is shown
+            // on the form too, so a submit never fails silently.
+            errors.value = {
+                general:
+                    error instanceof ApiError
+                        ? error.message
+                        : 'Terjadi kesalahan. Coba lagi.',
+            };
+
+            return undefined;
         } finally {
             processing.value = false;
         }

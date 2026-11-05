@@ -152,3 +152,23 @@ test.describe('on a phone', () => {
         ).toBeVisible();
     });
 });
+
+test('a login the server cannot handle is explained, not silent', async ({
+    page,
+}) => {
+    await page.route('**/api/v1/auth/login', (route) =>
+        route.fulfill({
+            status: 500,
+            contentType: 'application/json',
+            body: JSON.stringify({ message: 'Server Error' }),
+        }),
+    );
+    await page.goto('/app/login');
+
+    await signIn(page, DEMO.owner.email, DEMO.owner.password);
+
+    await expect(
+        page.getByText('Terjadi kesalahan di server. Coba lagi sebentar lagi.'),
+    ).toBeVisible();
+    await expect(page).toHaveURL(/\/app\/login$/);
+});

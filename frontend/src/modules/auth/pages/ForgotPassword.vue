@@ -50,6 +50,8 @@ async function submit(): Promise<void> {
                 <InputError :message="form.errors.value.email" />
             </div>
 
+            <InputError :message="form.errors.value.general" />
+
             <Button
                 type="submit"
                 class="w-full"

@@ -26,6 +26,8 @@ export const e2eEnv: Record<string, string> = {
     // Same for the API: back-to-back SPA specs as one user pass 60 requests
     // a minute (ERR-07 covers the real limit).
     API_REQUESTS_PER_MINUTE: '1000',
+    // The SPA is served by the E2E server itself (not the .env domains).
+    SANCTUM_STATEFUL_DOMAINS: `127.0.0.1:${E2E_PORT}`,
 };
 
 export const DEMO = {
