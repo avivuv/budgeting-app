@@ -5,7 +5,6 @@ use App\Http\Controllers\Web\Family\MemberController;
 use App\Http\Controllers\Web\Family\OnboardingController;
 use App\Http\Controllers\Web\Family\SwitchFamilyController;
 use App\Http\Controllers\Web\NotificationController;
-use App\Http\Controllers\Web\Receipt\ReceiptController;
 use App\Http\Controllers\Web\Report\ReportController;
 use App\Http\Controllers\Web\SpaController;
 use Illuminate\Http\Request;
@@ -36,14 +35,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('dashboard', fn () => Inertia::location('/app/'))->name('dashboard');
 
         // Transactions moved to the SPA (M4, docs/18 §4): /api/v1/transactions only.
-
-        Route::get('receipts', [ReceiptController::class, 'index'])->name('receipts.index');
-        Route::post('receipts', [ReceiptController::class, 'store'])->name('receipts.store');
-        Route::get('receipts/{receipt}', [ReceiptController::class, 'show'])->name('receipts.show');
-        Route::get('receipts/{receipt}/image', [ReceiptController::class, 'image'])->name('receipts.image');
-        Route::put('receipts/{receipt}', [ReceiptController::class, 'update'])->name('receipts.update');
-        Route::post('receipts/{receipt}/confirm', [ReceiptController::class, 'confirm'])->name('receipts.confirm');
-        Route::delete('receipts/{receipt}', [ReceiptController::class, 'destroy'])->name('receipts.destroy');
 
         Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
         Route::post('notifications/read', [NotificationController::class, 'read'])->name('notifications.read');

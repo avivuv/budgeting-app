@@ -185,10 +185,10 @@ function openEdit(item: Transaction): void {
         <div v-if="canWrite" class="flex gap-2">
             <!-- Receipts still live on the old page (M4 continues there). -->
             <Button variant="outline" as-child>
-                <a href="/receipts">
+                <RouterLink :to="{ name: 'receipts.index' }">
                     <ScanLine class="size-4" />
                     Scan struk
-                </a>
+                </RouterLink>
             </Button>
             <Button class="hidden md:inline-flex" @click="openCreate">
                 <Plus class="size-4" />

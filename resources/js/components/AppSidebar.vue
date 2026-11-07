@@ -26,7 +26,6 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { index as membersIndex } from '@/routes/members';
-import { index as receiptsIndex } from '@/routes/receipts';
 import { index as reportsIndex } from '@/routes/reports';
 import type { NavItem } from '@/types';
 
@@ -45,7 +44,9 @@ const mainNavItems: NavItem[] = [
     },
     {
         title: 'Scan struk',
-        href: receiptsIndex(),
+        // Receipt scanning lives in the SPA since M4 (docs/18 §4).
+        href: '/app/receipts',
+        reload: true,
         icon: ScanLine,
     },
     {

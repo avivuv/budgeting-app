@@ -30,7 +30,11 @@ export const navigation: Navigation = {
     main: [
         home,
         transactions,
-        { title: 'Scan struk', icon: ScanLine, href: '/receipts' },
+        {
+            title: 'Scan struk',
+            icon: ScanLine,
+            to: { name: 'receipts.index' },
+        },
         reports,
         {
             title: 'Budget',

@@ -323,6 +323,14 @@ function cancel(): void {
                         }}
                     </p>
                 </form>
+                <p class="text-xs text-muted-foreground">
+                    Punya struk atau bukti transfer?
+                    <RouterLink
+                        :to="{ name: 'receipts.index' }"
+                        class="font-medium text-primary underline-offset-4 hover:underline"
+                        >Scan struk</RouterLink
+                    >
+                </p>
             </CardContent>
         </Card>
 

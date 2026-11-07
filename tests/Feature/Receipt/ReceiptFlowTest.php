@@ -19,10 +19,11 @@ use App\Services\Receipt\ReceiptService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
-use Inertia\Testing\AssertableInertia as Assert;
+use Illuminate\Testing\TestResponse;
+use Laravel\Sanctum\Sanctum;
 
 /*
-| Scan → draft → review → Simpan through the web (docs/06). The fake parser
+| Scan → draft → review → Simpan through the REST API (docs/06). The fake parser
 | stands in for the AI; everything else (storage, quota, queue job, rules,
 | transactions) is real.
 */
@@ -40,7 +41,7 @@ beforeEach(function () {
     $this->groceries = Category::query()->where('name', 'Belanja Harian')->firstOrFail();
     $this->food = Category::query()->where('name', 'Makanan & Minuman')->firstOrFail();
 
-    $this->actingAs($this->owner);
+    Sanctum::actingAs($this->owner, ['read', 'write']);
 });
 
 /**
@@ -95,9 +96,14 @@ function reading(array $overrides = []): ParsedReceiptData
     return ParsedReceiptData::fromOutput($output, 'fake', $output);
 }
 
+function postReceipt(UploadedFile $file): TestResponse
+{
+    return test()->post('/api/v1/receipts', ['file' => $file], ['Accept' => 'application/json']);
+}
+
 function upload(UploadedFile $file): Receipt
 {
-    test()->post('/receipts', ['file' => $file])->assertRedirect();
+    postReceipt($file)->assertStatus(202);
 
     return Receipt::query()->latest('id')->firstOrFail();
 }
@@ -124,26 +130,20 @@ it('reads an upload into a draft without creating any transaction [BR-H08]', fun
     expect(Transaction::query()->count())->toBe(0);
     Storage::disk(config('filesystems.uploads'))->assertExists($receipt->file_path);
 
-    $this->get("/receipts/{$receipt->id}")
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('receipts/Show')
-            ->where('receipt.status', 'parsed')
-            ->where('receipt.total', 87_500)
-            ->where('receipt.itemsTotal', 85_000)
-            ->has('receipt.items', 3)
-            ->has('categories')
-            ->has('wallets'));
+    $this->getJson("/api/v1/receipts/{$receipt->id}")
+        ->assertJsonPath('data.status', 'parsed')
+        ->assertJsonPath('data.total', 87_500)
+        ->assertJsonPath('data.items_total', 85_000)
+        ->assertJsonCount(3, 'data.items');
 });
 
 it('saves one expense of the paid total with source receipt [BR-H01] [BR-H07]', function () {
     $this->parser->respondWith(reading());
     $receipt = upload(receiptImage());
 
-    // Confirming lands on the SPA (M4), carrying the message for its toast.
-    $this->post("/receipts/{$receipt->id}/confirm", ['mode' => 'total'])
-        ->assertRedirect('/app/transactions?toast=Struk+tersimpan+sebagai+transaksi.');
+    $this->postJson("/api/v1/receipts/{$receipt->id}/confirm", ['mode' => 'total'])->assertCreated();
     // Pressing Simpan again changes nothing (BR-H07, BR-B13).
-    $this->post("/receipts/{$receipt->id}/confirm", ['mode' => 'total']);
+    $this->postJson("/api/v1/receipts/{$receipt->id}/confirm", ['mode' => 'total'])->assertCreated();
 
     $transactions = Transaction::query()->get();
     expect($transactions)->toHaveCount(1)
@@ -163,8 +163,7 @@ it('splits per item category so the transactions add up to the receipt total [BR
     $this->parser->respondWith(reading());
     $receipt = upload(receiptImage());
 
-    $this->post("/receipts/{$receipt->id}/confirm", ['mode' => 'split'])
-        ->assertRedirect('/app/transactions?toast=Struk+tersimpan+sebagai+2+transaksi.');
+    $this->postJson("/api/v1/receipts/{$receipt->id}/confirm", ['mode' => 'split'])->assertCreated();
 
     $byCategory = Transaction::query()->pluck('amount', 'category_id')->all();
 
@@ -177,7 +176,7 @@ it('saves the user corrections and keeps the AI reading for audit [BR-H09]', fun
     $this->parser->respondWith(reading());
     $receipt = upload(receiptImage());
 
-    $this->put("/receipts/{$receipt->id}", [
+    $this->patchJson("/api/v1/receipts/{$receipt->id}", [
         'merchant' => 'Indomaret Sudirman',
         'receipt_date' => '2026-10-29',
         'total' => '90rb',
@@ -187,7 +186,7 @@ it('saves the user corrections and keeps the AI reading for audit [BR-H09]', fun
             ['name' => 'Susu UHT 1L', 'qty' => 2, 'total' => '37rb', 'category_id' => $this->groceries->id],
             ['name' => 'Kopi', 'qty' => 1, 'total' => 53_000, 'category_id' => null],
         ],
-    ])->assertRedirect("/receipts/{$receipt->id}")->assertSessionHasNoErrors();
+    ])->assertOk();
 
     $receipt->refresh();
     expect($receipt->merchant)->toBe('Indomaret Sudirman')
@@ -200,8 +199,7 @@ it('saves the user corrections and keeps the AI reading for audit [BR-H09]', fun
         ->and(Transaction::query()->count())->toBe(0);
 
     // Split: the item without category follows the receipt category (food).
-    $this->post("/receipts/{$receipt->id}/confirm", ['mode' => 'split'])
-        ->assertRedirect('/app/transactions?toast=Struk+tersimpan+sebagai+2+transaksi.');
+    $this->postJson("/api/v1/receipts/{$receipt->id}/confirm", ['mode' => 'split'])->assertCreated();
 
     expect(Transaction::query()->pluck('amount', 'category_id')->all())
         ->toEqual([$this->groceries->id => 37_000, $this->food->id => 53_000]);
@@ -211,7 +209,7 @@ it('records corrections in the activity log [BR-B14]', function () {
     $this->parser->respondWith(reading());
     $receipt = upload(receiptImage());
 
-    $this->put("/receipts/{$receipt->id}", ['receipt_date' => '2026-10-30', 'total' => 88_000, 'category_id' => $this->groceries->id, 'wallet_id' => $this->wallet->id]);
+    $this->patchJson("/api/v1/receipts/{$receipt->id}", ['receipt_date' => '2026-10-30', 'total' => 88_000, 'category_id' => $this->groceries->id, 'wallet_id' => $this->wallet->id])->assertOk();
 
     $log = Activity::query()->where('subject_type', Receipt::class)->where('subject_id', $receipt->id)->where('event', 'updated')->latest('id')->firstOrFail();
 
@@ -245,7 +243,7 @@ it('rejects the same file twice but only warns about a similar receipt [BR-H04]'
     $copy = new UploadedFile(tap(tempnam(sys_get_temp_dir(), 'cp'), fn ($p) => copy($file->getRealPath(), $p)), 'lagi.jpg', 'image/jpeg', null, true);
 
     upload($file);
-    $this->post('/receipts', ['file' => $copy])->assertSessionHasErrors(['file' => 'File struk yang sama sudah pernah diunggah.']);
+    postReceipt($copy)->assertUnprocessable()->assertJsonPath('errors.file.0', 'File struk yang sama sudah pernah diunggah.');
     expect(Receipt::query()->count())->toBe(1);
 
     // Another photo of the same purchase: allowed, with a warning.
@@ -254,20 +252,20 @@ it('rejects the same file twice but only warns about a similar receipt [BR-H04]'
 
     // A rejected upload may be sent again.
     $first = Receipt::query()->oldest('id')->firstOrFail();
-    $this->delete("/receipts/{$first->id}")->assertRedirect('/receipts');
+    $this->deleteJson("/api/v1/receipts/{$first->id}")->assertOk();
     $this->parser->respondWith(reading());
     $again = new UploadedFile(tap(tempnam(sys_get_temp_dir(), 'cp'), fn ($p) => copy($copy->getRealPath(), $p)), 'lagi.jpg', 'image/jpeg', null, true);
-    $this->post('/receipts', ['file' => $again])->assertSessionHasNoErrors();
+    postReceipt($again)->assertStatus(202);
 });
 
 it('refuses unsupported files before the quota is used [BR-H11]', function () {
     $text = UploadedFile::fake()->createWithContent('catatan.txt', 'belanja 50rb');
-    $this->post('/receipts', ['file' => $text])->assertSessionHasErrors('file');
+    postReceipt($text)->assertUnprocessable()->assertJsonValidationErrors('file');
 
-    $this->post('/receipts', ['file' => receiptPdf(4)])->assertSessionHasErrors(['file' => 'PDF maksimal 3 halaman.']);
+    postReceipt(receiptPdf(4))->assertUnprocessable()->assertJsonPath('errors.file.0', 'PDF maksimal 3 halaman.');
 
     config(['receipt.max_file_mb' => 0]);
-    $this->post('/receipts', ['file' => receiptImage()])->assertSessionHasErrors('file');
+    postReceipt(receiptImage())->assertUnprocessable()->assertJsonValidationErrors('file');
 
     expect(Receipt::query()->count())->toBe(0)
         ->and(UsageLog::query()->sum('count'))->toBe(0);
@@ -308,13 +306,13 @@ it('counts scans against the monthly quota and refunds only system failures [BR-
         ->and(app(ReceiptService::class)->quota())->toBe(['used' => 1, 'limit' => 2, 'remaining' => 1]);
 
     upload(receiptImage());
-    $this->post('/receipts', ['file' => receiptImage()])
-        ->assertSessionHasErrors(['file' => 'Kuota scan struk bulan ini (2) sudah habis. Catat transaksi secara manual.']);
+    postReceipt(receiptImage())
+        ->assertStatus(429)
+        ->assertJsonPath('errors.file.0', 'Kuota scan struk bulan ini (2) sudah habis. Catat transaksi secara manual.');
 
-    $this->get('/receipts')->assertInertia(fn (Assert $page) => $page
-        ->component('receipts/Index')
-        ->where('quota', ['used' => 2, 'limit' => 2, 'remaining' => 0])
-        ->has('receipts', 3));
+    $this->getJson('/api/v1/receipts')
+        ->assertJsonPath('meta.quota', ['used' => 2, 'limit' => 2, 'remaining' => 0])
+        ->assertJsonCount(3, 'data');
 });
 
 it('lets the job throw so the queue retries a provider error', function () {
@@ -335,14 +333,14 @@ it('expires drafts after 24 hours and deletes stale files after 7 days [BR-H10]'
     $this->parser->respondWith(reading(), reading(['merchant' => 'Alfamart']));
     $draft = upload(receiptImage());
     $rejected = upload(receiptImage());
-    $this->delete("/receipts/{$rejected->id}");
+    $this->deleteJson("/api/v1/receipts/{$rejected->id}")->assertOk();
 
     $this->travelTo('2026-11-01 12:30:00');
     $this->artisan('receipts:expire')->assertSuccessful();
 
     expect($draft->refresh()->status)->toBe(ReceiptStatus::Expired)
         ->and($draft->file_path)->not->toBeNull();
-    $this->post("/receipts/{$draft->id}/confirm", ['mode' => 'total'])->assertSessionHasErrors('status');
+    $this->postJson("/api/v1/receipts/{$draft->id}/confirm", ['mode' => 'total'])->assertUnprocessable()->assertJsonValidationErrors('status');
     expect(Transaction::query()->count())->toBe(0);
 
     $this->travelTo('2026-11-08 13:00:00');
@@ -359,30 +357,30 @@ it('cannot edit or confirm without the required choices [BR-H08] [BR-H09]', func
     $receipt = upload(receiptImage());
     expect($receipt->suggested_category_id)->toBeNull();
 
-    $this->post("/receipts/{$receipt->id}/confirm", ['mode' => 'total'])->assertSessionHasErrors(['category_id' => 'Pilih kategori sebelum menyimpan.']);
-    $this->post("/receipts/{$receipt->id}/confirm", ['mode' => 'apa'])->assertSessionHasErrors('mode');
+    $this->postJson("/api/v1/receipts/{$receipt->id}/confirm", ['mode' => 'total'])->assertJsonPath('errors.category_id.0', 'Pilih kategori sebelum menyimpan.');
+    $this->postJson("/api/v1/receipts/{$receipt->id}/confirm", ['mode' => 'apa'])->assertUnprocessable()->assertJsonValidationErrors('mode');
 
     $income = Category::query()->where('type', 'income')->firstOrFail();
-    $this->put("/receipts/{$receipt->id}", ['receipt_date' => '2026-10-30', 'total' => 1_000, 'category_id' => $income->id])->assertSessionHasErrors('category_id');
+    $this->patchJson("/api/v1/receipts/{$receipt->id}", ['receipt_date' => '2026-10-30', 'total' => 1_000, 'category_id' => $income->id])->assertUnprocessable()->assertJsonValidationErrors('category_id');
 
-    $this->put("/receipts/{$receipt->id}", ['receipt_date' => '2026-10-30', 'total' => 87_500, 'category_id' => $this->groceries->id, 'wallet_id' => $this->wallet->id]);
-    $this->post("/receipts/{$receipt->id}/confirm", ['mode' => 'split'])->assertSessionHasErrors(['mode' => 'Struk ini tidak punya item untuk dipecah.']);
+    $this->patchJson("/api/v1/receipts/{$receipt->id}", ['receipt_date' => '2026-10-30', 'total' => 87_500, 'category_id' => $this->groceries->id, 'wallet_id' => $this->wallet->id])->assertOk();
+    $this->postJson("/api/v1/receipts/{$receipt->id}/confirm", ['mode' => 'split'])->assertJsonPath('errors.mode.0', 'Struk ini tidak punya item untuk dipecah.');
     expect(Transaction::query()->count())->toBe(0);
 });
 
 it('keeps receipts and their images inside the family [BR-I06]', function () {
     $this->parser->respondWith(reading());
     $receipt = upload(receiptImage());
-    $this->get("/receipts/{$receipt->id}/image")->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+    $this->get("/api/v1/receipts/{$receipt->id}/image")->assertOk()->assertHeader('Content-Type', 'image/jpeg');
 
     $stranger = User::factory()->create();
     createFamily($stranger, 'Keluarga Lain');
-    $this->actingAs($stranger);
+    Sanctum::actingAs($stranger, ['read', 'write']);
 
-    $this->get("/receipts/{$receipt->id}")->assertNotFound();
-    $this->get("/receipts/{$receipt->id}/image")->assertNotFound();
-    $this->post("/receipts/{$receipt->id}/confirm", ['mode' => 'total'])->assertNotFound();
-    $this->put("/receipts/{$receipt->id}", ['receipt_date' => '2026-10-30', 'total' => 1])->assertNotFound();
+    $this->getJson("/api/v1/receipts/{$receipt->id}")->assertNotFound();
+    $this->getJson("/api/v1/receipts/{$receipt->id}/image")->assertNotFound();
+    $this->postJson("/api/v1/receipts/{$receipt->id}/confirm", ['mode' => 'total'])->assertNotFound();
+    $this->patchJson("/api/v1/receipts/{$receipt->id}", ['receipt_date' => '2026-10-30', 'total' => 1])->assertNotFound();
 
     // Never reachable as a public file.
     expect($this->get('/storage/'.$receipt->file_path)->status())->toBeIn([403, 404]);
@@ -393,10 +391,10 @@ it('lets viewers look but not scan or confirm [BR-B09]', function () {
     $receipt = upload(receiptImage());
 
     $viewer = addMember($this->family, FamilyRole::Viewer);
-    $this->actingAs($viewer);
+    Sanctum::actingAs($viewer, ['read', 'write']);
 
-    $this->get("/receipts/{$receipt->id}")->assertOk();
-    $this->post('/receipts', ['file' => receiptImage()])->assertForbidden();
-    $this->post("/receipts/{$receipt->id}/confirm", ['mode' => 'total'])->assertForbidden();
-    $this->delete("/receipts/{$receipt->id}")->assertForbidden();
+    $this->getJson("/api/v1/receipts/{$receipt->id}")->assertOk();
+    postReceipt(receiptImage())->assertForbidden();
+    $this->postJson("/api/v1/receipts/{$receipt->id}/confirm", ['mode' => 'total'])->assertForbidden();
+    $this->deleteJson("/api/v1/receipts/{$receipt->id}")->assertForbidden();
 });

@@ -17,7 +17,7 @@ test('scan a receipt, correct it and split it per item category', async ({
     page,
     browser,
 }) => {
-    await page.goto('/receipts');
+    await page.goto('/app/receipts');
 
     await page.getByLabel('Pilih file struk').setInputFiles({
         name: 'struk.png',
@@ -26,7 +26,7 @@ test('scan a receipt, correct it and split it per item category', async ({
     });
 
     // The draft is read and shown for review; nothing is booked yet (BR-H08).
-    await expect(page).toHaveURL(/\/receipts\/\d+$/);
+    await expect(page).toHaveURL(/\/app\/receipts\/\d+$/);
     await expect(page.getByLabel('Total dibayar')).not.toHaveValue('');
     const id = Number(page.url().split('/').pop());
 
@@ -41,8 +41,8 @@ test('scan a receipt, correct it and split it per item category', async ({
     await page.getByLabel('Toko / penerima').fill('Indomaret Kemang');
     await page.getByRole('button', { name: 'Pecah per item' }).click();
 
-    // Transactions are in the SPA since M4 (a full page load after confirm).
-    await expect(page).toHaveURL(/\/app\/transactions/, { timeout: 20_000 });
+    // Saved: on to the transactions, with the receipt's result.
+    await expect(page).toHaveURL(/\/app\/transactions$/);
     await expect(
         page.getByText(/Struk tersimpan sebagai \d+ transaksi\./),
     ).toBeVisible();
@@ -73,12 +73,14 @@ test('scan a receipt, correct it and split it per item category', async ({
     );
 
     // Back on the receipt: it is closed and cannot be saved twice (BR-H07).
-    await page.goto(`/receipts/${id}`);
+    await page.goto(`/app/receipts/${id}`);
     await expect(page.getByText('Tersimpan sebagai 2 transaksi')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Simpan' })).toHaveCount(0);
 
     // The image is private: members only, never without a login (docs/06 §7).
-    const image = await page.request.get(`/receipts/${id}/image`);
+    const image = await page.request.get(`/api/v1/receipts/${id}/image`, {
+        headers: { Referer: page.url() },
+    });
     expect(image.status()).toBe(200);
     expect(image.headers()['content-type']).toBe('image/jpeg');
 
@@ -86,9 +88,9 @@ test('scan a receipt, correct it and split it per item category', async ({
         storageState: { cookies: [], origins: [] },
     });
     const anonymous = await guest.request.get(
-        new URL(`/receipts/${id}/image`, page.url()).toString(),
-        { maxRedirects: 0 },
+        new URL(`/api/v1/receipts/${id}/image`, page.url()).toString(),
+        { headers: { Accept: 'application/json' } },
     );
-    expect(anonymous.status()).toBe(302);
+    expect(anonymous.status()).toBe(401);
     await guest.close();
 });

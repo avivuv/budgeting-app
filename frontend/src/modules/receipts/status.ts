@@ -1,7 +1,7 @@
-type Status = App.Enums.ReceiptStatus;
+import type { ReceiptStatus } from './api';
 
 /** Badge colours per receipt status (labels come from the server). */
-export const statusTone: Record<Status, string> = {
+export const statusTone: Record<ReceiptStatus, string> = {
     pending: 'bg-muted text-muted-foreground',
     processing: 'bg-primary-soft text-primary',
     parsed: 'bg-warning/15 text-warning',
@@ -10,11 +10,6 @@ export const statusTone: Record<Status, string> = {
     rejected: 'bg-muted text-muted-foreground',
     expired: 'bg-muted text-muted-foreground',
 };
-
-/** Still being read: the page polls until this is false. */
-export function isReading(status: Status): boolean {
-    return status === 'pending' || status === 'processing';
-}
 
 /** Review warnings set by the server (BR-H03, BR-H04, BR-H06). */
 export const flagMessages: Record<string, string> = {

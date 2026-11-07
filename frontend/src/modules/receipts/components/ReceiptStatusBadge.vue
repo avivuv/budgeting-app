@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import type { ReceiptStatus } from '../api';
 import { statusTone } from '../status';
 
 defineProps<{
-    status: App.Enums.ReceiptStatus;
+    status: ReceiptStatus;
     label: string;
 }>();
 </script>
