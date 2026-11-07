@@ -47,8 +47,12 @@ export const navigation: Navigation = {
             to: { name: 'savings.index' },
         },
         { title: 'Dompet', icon: Wallet, to: { name: 'wallets.index' } },
-        { title: 'Kategori', icon: Tags, to: { name: 'categories.index' } },
-        { title: 'Anggota', icon: Users, href: '/members' },
+        {
+            title: 'Kategori',
+            icon: Tags,
+            to: { name: 'categories.index' },
+        },
+        { title: 'Anggota', icon: Users, to: { name: 'members.index' } },
     ],
     bottom: { left: [home, transactions], right: [reports] },
     create: {

@@ -1,0 +1,70 @@
+import { dbOne } from './support/db';
+import { expect, test } from './support/fixtures';
+
+/*
+ * Family members in the SPA (docs/test-cases/family.md): the owner sees the
+ * members, invites with a role, the invitation link explains why it cannot
+ * be used by someone else, and the owner revokes it. Joining itself is
+ * covered by the API test FAM-03 (needs a second verified account).
+ */
+
+const EMAIL = 'tamu-e2e@budgeting.test';
+
+test('invite with a role, open the link as someone else, then revoke', async ({
+    page,
+}) => {
+    await page.goto('/app/members');
+
+    await expect(page.getByTestId('member-row').first()).toBeVisible();
+    await expect(
+        page.getByTestId('member-row').filter({ hasText: '(kamu)' }),
+    ).toContainText('Pemilik');
+
+    await page.getByLabel('Email').fill(EMAIL);
+    await page.locator('#invite-role').selectOption('viewer');
+    await page.getByRole('button', { name: 'Kirim undangan' }).click();
+
+    await expect(page.getByText('Menunggu konfirmasi')).toBeVisible();
+    await expect(page.getByText(EMAIL, { exact: true })).toBeVisible();
+
+    const invitation = dbOne(
+        'SELECT role, token, accepted_at FROM invitations WHERE email = ?',
+        [EMAIL],
+    );
+    expect(invitation).toMatchObject({ role: 'viewer', accepted_at: null });
+
+    // The owner is signed in, not the invited email (BR-I02).
+    await page.goto(`/app/invitations/${String(invitation?.token)}`);
+    await expect(page.getByTestId('invitation-summary')).toContainText(
+        'Hanya lihat',
+    );
+    await expect(
+        page.getByText('Undangan ini untuk alamat email lain.', {
+            exact: false,
+        }),
+    ).toBeVisible();
+    await expect(
+        page.getByRole('button', { name: 'Terima undangan' }),
+    ).toHaveCount(0);
+
+    await page.goto('/app/members');
+    await page
+        .getByRole('button', { name: `Batalkan undangan ${EMAIL}` })
+        .click();
+    await expect(page.getByText('Undangan dibatalkan.')).toBeVisible();
+    expect(
+        dbOne('SELECT COUNT(*) AS n FROM invitations WHERE email = ?', [EMAIL]),
+    ).toEqual({ n: 0 });
+
+    // A revoked link is gone.
+    await page.goto(`/app/invitations/${String(invitation?.token)}`);
+    await expect(page.getByText('Undangan tidak ditemukan.')).toBeVisible();
+});
+
+test('old member and invitation addresses open the SPA', async ({ page }) => {
+    await page.goto('/members');
+    await expect(page).toHaveURL(/\/app\/members$/);
+    await expect(
+        page.getByRole('heading', { name: 'Anggota keluarga' }),
+    ).toBeVisible();
+});

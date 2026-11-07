@@ -56,3 +56,10 @@ it('answers 404 while the SPA is not built', function () {
         File::move(public_path('spa/index.html.bak'), public_path('spa/index.html'));
     }
 });
+
+it('forwards old family addresses to the SPA (onboarding, invitation links in sent emails)', function (string $old, string $new) {
+    $this->get($old)->assertRedirect($new);
+})->with([
+    ['/onboarding', '/app/onboarding'],
+    ['/invitations/abc123', '/app/invitations/abc123'],
+]);

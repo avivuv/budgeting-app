@@ -25,7 +25,6 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
-import { index as membersIndex } from '@/routes/members';
 import { index as reportsIndex } from '@/routes/reports';
 import type { NavItem } from '@/types';
 
@@ -85,7 +84,9 @@ const mainNavItems: NavItem[] = [
     },
     {
         title: 'Anggota',
-        href: membersIndex(),
+        // Members live in the SPA since M4 (docs/18 §4).
+        href: '/app/members',
+        reload: true,
         icon: Users,
     },
 ];

@@ -74,7 +74,12 @@ describe('positive', function () {
         $invitation = invitationFor('adik@contoh.com');
         expect($invitation->family_id)->toBe($this->golden->family->id)
             ->and($invitation->expires_at->toDateString())->toBe('2026-11-07');
-        Notification::assertSentOnDemand(FamilyInvitationNotification::class, fn ($notification, $channels, AnonymousNotifiable $to) => $to->routes['mail'] === 'adik@contoh.com');
+        Notification::assertSentOnDemand(
+            FamilyInvitationNotification::class,
+            fn ($notification, $channels, AnonymousNotifiable $to) => $to->routes['mail'] === 'adik@contoh.com'
+                // The link opens the web app's invitation page.
+                && $notification->toMail($to)->actionUrl === url('/app/invitations/'.$invitation->token),
+        );
 
         $this->getJson('/api/v1/invitations')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.email', 'adik@contoh.com');
     });

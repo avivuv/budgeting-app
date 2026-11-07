@@ -33,7 +33,8 @@ class FamilyInvitationNotification extends Notification
             ->subject("Undangan bergabung ke {$this->familyName}")
             ->greeting('Halo!')
             ->line("{$this->inviterName} mengundang kamu untuk mencatat keuangan bersama di {$this->familyName} sebagai {$this->invitation->role->label()}.")
-            ->action('Terima undangan', route('invitations.show', $this->invitation->token))
+            // The web SPA page; it asks the invited person to sign in first (BR-I07).
+            ->action('Terima undangan', url('/app/invitations/'.$this->invitation->token))
             ->line('Undangan berlaku sampai '.$this->invitation->expires_at->translatedFormat('j F Y').'.')
             ->line('Jika kamu tidak mengenal pengundang, abaikan email ini.');
     }

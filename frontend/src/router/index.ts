@@ -6,6 +6,7 @@ import { authRoutes } from '@/modules/auth';
 import { budgetRoutes } from '@/modules/budgets';
 import { categoryRoutes } from '@/modules/categories';
 import { dashboardRoutes } from '@/modules/dashboard';
+import { familyRoutes } from '@/modules/family';
 import { onboardingRoutes } from '@/modules/onboarding';
 import { receiptRoutes } from '@/modules/receipts';
 import { savingRoutes } from '@/modules/savings';
@@ -35,6 +36,7 @@ const routes: RouteRecordRaw[] = [
     ...budgetRoutes,
     ...savingRoutes,
     ...receiptRoutes,
+    ...familyRoutes,
     {
         path: '/:pathMatch(.*)*',
         name: 'not-found',

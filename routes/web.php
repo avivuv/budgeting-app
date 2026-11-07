@@ -1,8 +1,5 @@
 <?php
 
-use App\Http\Controllers\Web\Family\InvitationController;
-use App\Http\Controllers\Web\Family\MemberController;
-use App\Http\Controllers\Web\Family\OnboardingController;
 use App\Http\Controllers\Web\Family\SwitchFamilyController;
 use App\Http\Controllers\Web\NotificationController;
 use App\Http\Controllers\Web\Report\ReportController;
@@ -17,15 +14,15 @@ Route::redirect('/', '/app/')->name('home');
 // Web SPA (frontend/) during the migration; the SPA does its own auth checks.
 Route::get('app/{path?}', SpaController::class)->where('path', '.*')->name('spa');
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    // Before a family exists.
-    Route::get('onboarding', [OnboardingController::class, 'create'])->name('onboarding.create');
-    Route::post('onboarding', [OnboardingController::class, 'store'])->name('onboarding.store');
-    Route::put('families/{family}/switch', SwitchFamilyController::class)->whereNumber('family')->name('families.switch');
+// Family pages moved to the SPA (M4, docs/18 §4). The family middleware sends
+// people without a family to /onboarding, and invitation emails sent before the
+// move link to /invitations/{token}: both forward to the SPA.
+Route::get('onboarding', fn () => Inertia::location('/app/onboarding'))->name('onboarding.create');
+Route::get('invitations/{token}', fn (string $token) => Inertia::location('/app/invitations/'.rawurlencode($token)))
+    ->name('invitations.show');
 
-    // The invitee is not a member yet: resolved by token, no family context (BR-I07).
-    Route::get('invitations/{token}', [InvitationController::class, 'show'])->name('invitations.show');
-    Route::post('invitations/{token}/accept', [InvitationController::class, 'accept'])->name('invitations.accept');
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::put('families/{family}/switch', SwitchFamilyController::class)->whereNumber('family')->name('families.switch');
 
     // Everything below runs inside the active family (tenant).
     Route::middleware('family')->group(function () {
@@ -47,15 +44,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('budgets', fn (Request $request) => Inertia::location('/app/budgets'.($request->getQueryString() ? '?'.$request->getQueryString() : '')))
             ->name('budgets.index');
 
-
-        // Wallets, categories and savings moved to the SPA (M4, docs/18 §4): /api/v1 only.
-
-        Route::get('members', [MemberController::class, 'index'])->name('members.index');
-        Route::post('members/invitations', [MemberController::class, 'invite'])->name('members.invite');
-        Route::delete('members/invitations/{invitation}', [MemberController::class, 'revokeInvitation'])->name('members.invitations.destroy');
-        Route::patch('members/{member}', [MemberController::class, 'updateRole'])->whereNumber('member')->name('members.update');
-        Route::delete('members/{member}', [MemberController::class, 'remove'])->whereNumber('member')->name('members.destroy');
-        Route::post('family/leave', [MemberController::class, 'leave'])->name('family.leave');
+        // Wallets, categories, savings and members moved to the SPA (M4, docs/18 §4): /api/v1 only.
     });
 });
 
