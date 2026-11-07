@@ -28,7 +28,6 @@ import { dashboard } from '@/routes';
 import { index as membersIndex } from '@/routes/members';
 import { index as receiptsIndex } from '@/routes/receipts';
 import { index as reportsIndex } from '@/routes/reports';
-import { index as savingsIndex } from '@/routes/savings';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -63,7 +62,9 @@ const mainNavItems: NavItem[] = [
     },
     {
         title: 'Tabungan',
-        href: savingsIndex(),
+        // Savings goals live in the SPA since M4 (docs/18 §4).
+        href: '/app/savings',
+        reload: true,
         icon: Target,
     },
     {

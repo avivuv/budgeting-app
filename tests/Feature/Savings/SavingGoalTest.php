@@ -2,17 +2,14 @@
 
 use App\DTOs\Savings\SavingGoalData;
 use App\DTOs\Transaction\TransactionData;
-use App\Enums\FamilyRole;
 use App\Enums\TransactionType;
 use App\Exceptions\Savings\SavingGoalRuleException;
-use App\Models\SavingGoal;
 use App\Models\User;
 use App\Models\Wallet;
 use App\Services\Savings\SavingGoalService;
 use App\Services\Transaction\TransactionService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Fixtures\GoldenFamily;
 
 beforeEach(function () {
@@ -80,42 +77,4 @@ it('rejects a target of zero or a wallet of another family [BR-K01] [BR-I06]', f
 
     expect(fn () => goals()->create(new SavingGoalData(name: 'X', targetAmount: 1, walletId: $theirWallet->id)))
         ->toThrow(ModelNotFoundException::class);
-});
-
-it('manages goals from the web page with role checks [BR-B09]', function () {
-    $this->actingAs($this->golden->ayah)
-        ->post(route('savings.store'), ['name' => 'Laptop', 'target_amount' => '15jt', 'deadline' => '2027-06-30'])
-        ->assertRedirect(route('savings.index'));
-
-    $goal = SavingGoal::query()->sole();
-    expect($goal->target_amount)->toBe(15_000_000);
-
-    $this->actingAs($this->golden->ibu)
-        ->post(route('savings.contribute', $goal), ['direction' => 'deposit', 'amount' => '500rb'])
-        ->assertRedirect();
-    $this->actingAs($this->golden->ibu)
-        ->put(route('savings.update', $goal), ['name' => 'Laptop', 'target_amount' => 1])
-        ->assertForbidden();
-
-    $viewer = addMember($this->golden->family, FamilyRole::Viewer);
-    $this->actingAs($viewer)
-        ->post(route('savings.contribute', $goal), ['direction' => 'deposit', 'amount' => 1_000])
-        ->assertForbidden();
-
-    $this->actingAs($viewer)
-        ->get(route('savings.index'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('savings/Index')
-            ->where('goals.0.progress', 500_000)
-            ->where('goals.0.targetFormatted', 'Rp 15.000.000')
-            ->where('canManage', false)
-            ->where('canContribute', false));
-});
-
-it('rejects taking out more than was saved [BR-K02]', function () {
-    $goal = goals()->create(new SavingGoalData(name: 'Liburan', targetAmount: 3_000_000));
-
-    $this->actingAs($this->golden->ayah)
-        ->post(route('savings.contribute', $goal), ['direction' => 'withdraw', 'amount' => 1_000])
-        ->assertSessionHasErrors('amount');
 });

@@ -2,8 +2,14 @@ import { dbOne } from './support/db';
 import { expect, test } from './support/fixtures';
 import { settled } from './support/settle';
 
+/*
+ * Savings goals in the SPA (docs/test-cases/savings.md): create a goal,
+ * deposit, the progress, a refused withdrawal, and the (still old)
+ * dashboard showing it.
+ */
+
 test('create a goal, put money in and see the progress', async ({ page }) => {
-    await page.goto('/savings');
+    await page.goto('/app/savings');
 
     await page.getByRole('button', { name: 'Tujuan baru' }).click();
     const dialog = page.getByRole('dialog');
@@ -38,6 +44,26 @@ test('create a goal, put money in and see the progress', async ({ page }) => {
         wallet_id: null,
         achieved_at: null,
     });
+
+    // Taking out more than was saved is refused next to the field (BR-K02).
+    await page
+        .getByRole('button', { name: 'Setor atau ambil Liburan E2E' })
+        .click();
+    await page.getByRole('dialog').getByLabel('Jenis').selectOption('withdraw');
+    await page.getByRole('dialog').getByLabel('Nominal').fill('1jt');
+    await page
+        .getByRole('dialog')
+        .getByRole('button', { name: 'Simpan' })
+        .click();
+    await expect(
+        page
+            .getByRole('dialog')
+            .getByText('Jumlah yang diambil melebihi tabungan yang terkumpul.'),
+    ).toBeVisible();
+    await page
+        .getByRole('dialog')
+        .getByRole('button', { name: 'Batal' })
+        .click();
 
     await page.goto('/dashboard');
     await settled(page);

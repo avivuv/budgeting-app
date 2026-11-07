@@ -7,7 +7,6 @@ use App\Http\Controllers\Web\Family\SwitchFamilyController;
 use App\Http\Controllers\Web\NotificationController;
 use App\Http\Controllers\Web\Receipt\ReceiptController;
 use App\Http\Controllers\Web\Report\ReportController;
-use App\Http\Controllers\Web\Savings\SavingGoalController;
 use App\Http\Controllers\Web\SpaController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -57,13 +56,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('budgets', fn (Request $request) => Inertia::location('/app/budgets'.($request->getQueryString() ? '?'.$request->getQueryString() : '')))
             ->name('budgets.index');
 
-        Route::get('savings', [SavingGoalController::class, 'index'])->name('savings.index');
-        Route::post('savings', [SavingGoalController::class, 'store'])->name('savings.store');
-        Route::put('savings/{goal}', [SavingGoalController::class, 'update'])->name('savings.update');
-        Route::post('savings/{goal}/contribute', [SavingGoalController::class, 'contribute'])->name('savings.contribute');
-        Route::delete('savings/{goal}', [SavingGoalController::class, 'destroy'])->name('savings.destroy');
 
-        // Wallets and categories moved to the SPA (M4, docs/18 §4): /api/v1 only.
+        // Wallets, categories and savings moved to the SPA (M4, docs/18 §4): /api/v1 only.
 
         Route::get('members', [MemberController::class, 'index'])->name('members.index');
         Route::post('members/invitations', [MemberController::class, 'invite'])->name('members.invite');

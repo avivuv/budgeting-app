@@ -32,8 +32,16 @@ export const navigation: Navigation = {
         transactions,
         { title: 'Scan struk', icon: ScanLine, href: '/receipts' },
         reports,
-        { title: 'Budget', icon: PiggyBank, to: { name: 'budgets.index' } },
-        { title: 'Tabungan', icon: Target, href: '/savings' },
+        {
+            title: 'Budget',
+            icon: PiggyBank,
+            to: { name: 'budgets.index' },
+        },
+        {
+            title: 'Tabungan',
+            icon: Target,
+            to: { name: 'savings.index' },
+        },
         { title: 'Dompet', icon: Wallet, to: { name: 'wallets.index' } },
         { title: 'Kategori', icon: Tags, to: { name: 'categories.index' } },
         { title: 'Anggota', icon: Users, href: '/members' },
