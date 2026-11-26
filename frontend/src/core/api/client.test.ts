@@ -166,4 +166,22 @@ describe('api client', () => {
         });
         expect(handlers.onUnauthenticated).not.toHaveBeenCalled();
     });
+
+    it('still sends an Idempotency-Key without crypto.randomUUID (plain-http host)', async () => {
+        // http://budgeting-app.test is not a secure context, so the browser
+        // has no randomUUID; the client must fall back instead of failing.
+        const original = crypto.randomUUID.bind(crypto);
+        // @ts-expect-error - removing it on purpose
+        delete crypto.randomUUID;
+
+        try {
+            await api.post('/transactions', {});
+
+            expect(headerOf(calls[0], 'Idempotency-Key')).toMatch(
+                /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+            );
+        } finally {
+            crypto.randomUUID = original;
+        }
+    });
 });
