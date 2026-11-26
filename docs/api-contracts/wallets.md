@@ -60,13 +60,21 @@ Skenario test: [test-cases/wallets.md](../test-cases/wallets.md) · Rule: BR-C01
     ],
     "meta": {
         "total_balance": 3250000,
-        "total_balance_formatted": "Rp 3.250.000"
+        "total_balance_formatted": "Rp 3.250.000",
+        "wallet_types": [
+            { "value": "cash", "label": "Tunai" },
+            { "value": "bank", "label": "Bank" },
+            { "value": "ewallet", "label": "E-wallet" },
+            { "value": "credit_card", "label": "Kartu kredit" },
+            { "value": "other", "label": "Lainnya" }
+        ]
     }
 }
 ```
 
 - Urut: dompet aktif dulu, lalu `sort_order`, lalu nama.
 - `meta.total_balance` = Σ saldo dompet **tidak diarsipkan**; kartu kredit menyumbang nilai minus (BR-C02). Tidak terpengaruh `include_archived`.
+- `meta.wallet_types` = pilihan jenis untuk form (label tampilan), supaya web dan Android tidak menyalin enum.
 - Hanya dompet keluarga aktif (`X-Family-Id`).
 
 ---
@@ -140,6 +148,11 @@ Content-Type: application/json
 | 422    | `general` | Dompet sudah memiliki transaksi sehingga tidak bisa dihapus. Arsipkan saja. | BR-C05 |
 | 403    | —         | Kamu tidak punya akses untuk aksi ini.                                      | BR-B09 |
 | 404    | —         | Data tidak ditemukan.                                                       | BR-I06 |
+
+## Riwayat penyesuaian (M4 — halaman SPA, 26 Nov 2026)
+
+- ✅ `GET /wallets` mengembalikan `data: WalletResource[]` bertipe di OpenAPI (sebelumnya `string[]`, sehingga SPA tidak bisa memakai tipe hasil generate).
+- ✅ `meta.wallet_types` (value + label) ditambahkan agar form klien tidak menyalin label enum; skenario WAL-21.
 
 ## Riwayat penyesuaian (M2 — Dompet, 3 Nov 2026)
 

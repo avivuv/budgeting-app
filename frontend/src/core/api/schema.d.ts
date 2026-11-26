@@ -3687,16 +3687,18 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Array of `WalletResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        data: string[];
+                        data: components["schemas"]["WalletResource"][];
                         meta: {
                             total_balance: number;
                             total_balance_formatted: string;
+                            wallet_types: unknown[];
                         };
                     };
                 };

@@ -286,4 +286,18 @@ describe('negative', function () {
 
         expect(Wallet::where('name', 'X')->exists())->toBeFalse();
     });
+
+    it('[WAL-21] sends the wallet type choices with their labels for the form', function () {
+        actAs($this->golden->ibu, ['read']);
+
+        $this->getJson('/api/v1/wallets')
+            ->assertOk()
+            ->assertJsonPath('meta.wallet_types', [
+                ['value' => 'cash', 'label' => 'Tunai'],
+                ['value' => 'bank', 'label' => 'Bank'],
+                ['value' => 'ewallet', 'label' => 'E-wallet'],
+                ['value' => 'credit_card', 'label' => 'Kartu kredit'],
+                ['value' => 'other', 'label' => 'Lainnya'],
+            ]);
+    });
 });

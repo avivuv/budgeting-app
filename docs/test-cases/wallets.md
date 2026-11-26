@@ -17,6 +17,7 @@
 | WAL-06 | Owner mengarsipkan dompet, lalu mengaktifkannya lagi                     | Saat diarsipkan: tidak ikut total saldo dan ditolak untuk transaksi baru (BR-C02, BR-B05); setelah aktif lagi: kembali normal |
 | WAL-07 | Menghapus dompet yang belum pernah dipakai                               | Dompet hilang dari daftar dan database                                                                                        |
 | WAL-08 | Admin (bukan Owner) membuat & mengubah dompet                            | Berhasil                                                                                                                      |
+| WAL-21 | Membuka halaman dompet (SPA) / daftar lewat API                          | `meta.wallet_types` berisi kelima jenis dengan labelnya, dipakai form sebagai pilihan                                         |
 
 ## Negatif
 

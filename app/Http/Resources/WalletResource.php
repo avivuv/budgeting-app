@@ -27,7 +27,9 @@ class WalletResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $balance = $this->balances[$this->id] ?? null;
+        /** @var int|null $balance */
+        $balance = isset($this->balances[$this->id]) ? (int) $this->balances[$this->id] : null;
+        $formatted = $balance === null ? null : MoneyFormatter::format($balance);
 
         return [
             'id' => $this->id,
@@ -36,7 +38,7 @@ class WalletResource extends JsonResource
             'type_label' => $this->type->label(),
             'initial_balance' => $this->initial_balance,
             'balance' => $balance,
-            'balance_formatted' => $balance !== null ? MoneyFormatter::format($balance) : null,
+            'balance_formatted' => $formatted,
             'color' => $this->color,
             'icon' => $this->icon,
             'is_archived' => $this->is_archived,

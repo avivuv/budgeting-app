@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Wallet;
 
+use App\Enums\WalletType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\Wallet\ArchiveWalletRequest;
 use App\Http\Requests\Api\V1\Wallet\WalletRequest;
 use App\Http\Resources\WalletResource;
+use App\Http\Resources\WalletTypeOptionResource;
 use App\Models\Wallet;
 use App\Services\Wallet\WalletService;
 use App\Support\Money\MoneyFormatter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 
@@ -25,7 +28,7 @@ class WalletController extends Controller
         private readonly WalletService $wallets,
     ) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(Request $request): AnonymousResourceCollection
     {
         Gate::authorize('viewAny', Wallet::class);
 
@@ -33,13 +36,13 @@ class WalletController extends Controller
         $balances = $this->wallets->balances($wallets);
         $total = $this->wallets->totalBalance();
 
-        return response()->json([
-            'data' => $wallets->map(fn (Wallet $wallet) => (new WalletResource($wallet, $balances))->resolve($request))->values(),
-            'meta' => [
-                'total_balance' => $total,
-                'total_balance_formatted' => MoneyFormatter::format($total),
-            ],
-        ]);
+        return WalletResource::collection(
+            $wallets->map(fn (Wallet $wallet): WalletResource => new WalletResource($wallet, $balances))->values()
+        )->additional(['meta' => [
+            'total_balance' => $total,
+            'total_balance_formatted' => MoneyFormatter::format($total),
+            'wallet_types' => WalletTypeOptionResource::collection(WalletType::cases())->resolve($request),
+        ]]);
     }
 
     public function store(WalletRequest $request): JsonResponse
