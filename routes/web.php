@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Web\Budget\BudgetController;
-use App\Http\Controllers\Web\Category\CategoryController;
 use App\Http\Controllers\Web\Dashboard\DashboardController;
 use App\Http\Controllers\Web\Family\InvitationController;
 use App\Http\Controllers\Web\Family\MemberController;
@@ -64,14 +63,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('savings/{goal}/contribute', [SavingGoalController::class, 'contribute'])->name('savings.contribute');
         Route::delete('savings/{goal}', [SavingGoalController::class, 'destroy'])->name('savings.destroy');
 
-        // Wallets moved to the SPA (M4, docs/18 §4): /api/v1/wallets only.
-
-        Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
-        Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');
-        Route::put('categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
-        Route::patch('categories/{category}/archive', [CategoryController::class, 'archive'])->name('categories.archive');
-        Route::post('categories/{category}/merge', [CategoryController::class, 'merge'])->name('categories.merge');
-        Route::delete('categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
+        // Wallets and categories moved to the SPA (M4, docs/18 §4): /api/v1 only.
 
         Route::get('members', [MemberController::class, 'index'])->name('members.index');
         Route::post('members/invitations', [MemberController::class, 'invite'])->name('members.invite');

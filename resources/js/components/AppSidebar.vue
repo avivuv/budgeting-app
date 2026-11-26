@@ -26,7 +26,6 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { index as budgetsIndex } from '@/routes/budgets';
-import { index as categoriesIndex } from '@/routes/categories';
 import { index as membersIndex } from '@/routes/members';
 import { index as receiptsIndex } from '@/routes/receipts';
 import { index as reportsIndex } from '@/routes/reports';
@@ -75,7 +74,9 @@ const mainNavItems: NavItem[] = [
     },
     {
         title: 'Kategori',
-        href: categoriesIndex(),
+        // Categories live in the SPA since M4 (docs/18 §4).
+        href: '/app/categories',
+        reload: true,
         icon: Tags,
     },
     {
