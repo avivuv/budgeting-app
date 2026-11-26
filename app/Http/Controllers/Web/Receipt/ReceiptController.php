@@ -97,7 +97,7 @@ class ReceiptController extends Controller
         return redirect()->route('receipts.show', $receipt);
     }
 
-    public function confirm(ConfirmReceiptRequest $request, Receipt $receipt): RedirectResponse
+    public function confirm(ConfirmReceiptRequest $request, Receipt $receipt): \Symfony\Component\HttpFoundation\Response
     {
         Gate::authorize('update', $receipt);
 
@@ -106,11 +106,15 @@ class ReceiptController extends Controller
         $receipt = $this->receipts->confirm($receipt, $request->mode(), $user);
         $count = $receipt->load('transactions')->transactions->count();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => $request->mode() === ReceiptConfirmMode::Split && $count > 1
+        $message = $request->mode() === ReceiptConfirmMode::Split && $count > 1
             ? "Struk tersimpan sebagai {$count} transaksi."
-            : 'Struk tersimpan sebagai transaksi.']);
+            : 'Struk tersimpan sebagai transaksi.';
 
-        return redirect()->route('transactions.index');
+        // Transactions live in the SPA since M4 (docs/18 §4). Inertia::location
+        // makes the browser leave this page with a full load (a plain redirect
+        // would be followed by XHR and the SPA shell would break); the message
+        // rides along in the URL, because the Inertia flash does not cross apps.
+        return Inertia::location('/app/transactions?toast='.urlencode($message));
     }
 
     public function destroy(Receipt $receipt): RedirectResponse

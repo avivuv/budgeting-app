@@ -1,15 +1,23 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
+import type { Component } from 'vue';
 import { ArrowLeftRight, ChartPie, LayoutGrid, Menu, Plus } from '@lucide/vue';
 import { computed } from 'vue';
 import { useSidebar } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
+import type { RouteDefinition } from '@/wayfinder';
 import { dashboard } from '@/routes';
-import {
-    create as createTransaction,
-    index as transactionsIndex,
-} from '@/routes/transactions';
+
+type NavHref = string | RouteDefinition<'get'>;
 import { index as reportsIndex } from '@/routes/reports';
+
+/** Transactions live in the SPA since M4: a normal page load, not a visit. */
+type Destination = {
+    title: string;
+    href: NavHref;
+    icon: Component;
+    reload?: boolean;
+};
 
 /*
  * Phone navigation (docs/14 §4): four destinations with the "+ Transaksi" FAB
@@ -22,11 +30,18 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
 
 const canWrite = computed(() => page.props.family?.can.write ?? false);
 
-const left = [
+const left: Destination[] = [
     { title: 'Beranda', href: dashboard(), icon: LayoutGrid },
-    { title: 'Transaksi', href: transactionsIndex(), icon: ArrowLeftRight },
+    {
+        title: 'Transaksi',
+        href: '/app/transactions',
+        icon: ArrowLeftRight,
+        reload: true,
+    },
 ];
-const right = [{ title: 'Laporan', href: reportsIndex(), icon: ChartPie }];
+const right: Destination[] = [
+    { title: 'Laporan', href: reportsIndex(), icon: ChartPie },
+];
 </script>
 
 <template>
@@ -36,7 +51,8 @@ const right = [{ title: 'Laporan', href: reportsIndex(), icon: ChartPie }];
     >
         <ul class="grid h-16 grid-cols-5 items-center">
             <li v-for="item in left" :key="item.title">
-                <Link
+                <component
+                    :is="item.reload ? 'a' : Link"
                     :href="item.href"
                     class="flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium"
                     :class="
@@ -50,18 +66,18 @@ const right = [{ title: 'Laporan', href: reportsIndex(), icon: ChartPie }];
                 >
                     <component :is="item.icon" class="size-5" />
                     {{ item.title }}
-                </Link>
+                </component>
             </li>
 
             <li class="flex justify-center">
-                <Link
+                <a
                     v-if="canWrite"
-                    :href="createTransaction()"
+                    href="/app/transactions/create"
                     class="-mt-6 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-background transition-colors hover:bg-primary-hover focus-visible:ring-ring focus-visible:outline-none"
                     aria-label="Catat transaksi"
                 >
                     <Plus class="size-6" />
-                </Link>
+                </a>
             </li>
 
             <li v-for="item in right" :key="item.title">

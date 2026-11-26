@@ -14,28 +14,28 @@ beforeEach(function () {
 
 it('reads quick entry text against the family wallets and categories [BR-A03] [BR-E05]', function () {
     $this->actingAs($this->golden->ibu)
-        ->postJson(route('transactions.parse'), ['text' => "bensin 50rb @gopay kemarin\n+ gaji 8jt bca"])
+        ->postJson('/api/v1/transactions/parse', ['text' => "bensin 50rb @gopay kemarin\n+ gaji 8jt bca"])
         ->assertOk()
         ->assertJsonCount(2, 'data')
         ->assertJsonPath('data.0.type', 'expense')
         ->assertJsonPath('data.0.amount', 50_000)
-        ->assertJsonPath('data.0.amountFormatted', 'Rp 50.000')
+        ->assertJsonPath('data.0.amount_formatted', 'Rp 50.000')
         ->assertJsonPath('data.0.date', '2026-10-30')
-        ->assertJsonPath('data.0.walletId', $this->golden->wallets['GoPay']->id)
-        ->assertJsonPath('data.0.categoryId', $this->golden->categories['Transportasi']->id)
-        ->assertJsonPath('data.0.categorySource', 'keyword')
+        ->assertJsonPath('data.0.wallet_id', $this->golden->wallets['GoPay']->id)
+        ->assertJsonPath('data.0.category_id', $this->golden->categories['Transportasi']->id)
+        ->assertJsonPath('data.0.category_source', 'keyword')
         ->assertJsonPath('data.0.complete', true)
         ->assertJsonPath('data.1.type', 'income')
-        ->assertJsonPath('data.1.walletName', 'BCA')
-        ->assertJsonPath('data.1.categoryName', 'Gaji');
+        ->assertJsonPath('data.1.wallet_name', 'BCA')
+        ->assertJsonPath('data.1.category_name', 'Gaji');
 
     expect(Transaction::query()->count())->toBe(7);
 });
 
 it('uses the first wallet in display order when none is named', function () {
     $this->actingAs($this->golden->ibu)
-        ->postJson(route('transactions.parse'), ['text' => 'parkir 5rb'])
-        ->assertJsonPath('data.0.walletName', 'BCA');
+        ->postJson('/api/v1/transactions/parse', ['text' => 'parkir 5rb'])
+        ->assertJsonPath('data.0.wallet_name', 'BCA');
 });
 
 it('guesses the category from the family history when no keyword matches [BR-E05]', function () {
@@ -44,15 +44,15 @@ it('guesses the category from the family history when no keyword matches [BR-E05
         ->create(['note' => 'Nasi Padang', 'created_by' => $this->golden->ibu->id]);
 
     $this->actingAs($this->golden->ibu)
-        ->postJson(route('transactions.parse'), ['text' => 'nasi padang 30rb'])
-        ->assertJsonPath('data.0.categoryId', $this->golden->categories['Makanan']->id)
-        ->assertJsonPath('data.0.categorySource', 'history')
+        ->postJson('/api/v1/transactions/parse', ['text' => 'nasi padang 30rb'])
+        ->assertJsonPath('data.0.category_id', $this->golden->categories['Makanan']->id)
+        ->assertJsonPath('data.0.category_source', 'history')
         ->assertJsonPath('data.0.missing', []);
 });
 
 it('lists what is still missing', function () {
     $this->actingAs($this->golden->ibu)
-        ->postJson(route('transactions.parse'), ['text' => 'sesuatu yang aneh'])
+        ->postJson('/api/v1/transactions/parse', ['text' => 'sesuatu yang aneh'])
         ->assertJsonPath('data.0.missing', ['amount', 'category_id'])
         ->assertJsonPath('data.0.complete', false);
 });
@@ -70,7 +70,7 @@ it('never matches wallets or categories of another family [BR-I06]', function ()
 
 it('validates the text', function () {
     $this->actingAs($this->golden->ibu)
-        ->postJson(route('transactions.parse'), ['text' => ''])
+        ->postJson('/api/v1/transactions/parse', ['text' => ''])
         ->assertUnprocessable()
         ->assertJsonValidationErrors('text');
 });
@@ -79,7 +79,7 @@ it('does not let viewers use quick entry [BR-B09]', function () {
     $viewer = addMember($this->golden->family, FamilyRole::Viewer);
 
     $this->actingAs($viewer)
-        ->postJson(route('transactions.parse'), ['text' => 'bensin 50rb'])
+        ->postJson('/api/v1/transactions/parse', ['text' => 'bensin 50rb'])
         ->assertForbidden();
 });
 

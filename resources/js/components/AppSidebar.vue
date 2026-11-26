@@ -30,7 +30,6 @@ import { index as membersIndex } from '@/routes/members';
 import { index as receiptsIndex } from '@/routes/receipts';
 import { index as reportsIndex } from '@/routes/reports';
 import { index as savingsIndex } from '@/routes/savings';
-import { index as transactionsIndex } from '@/routes/transactions';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -41,7 +40,9 @@ const mainNavItems: NavItem[] = [
     },
     {
         title: 'Transaksi',
-        href: transactionsIndex(),
+        // Transactions live in the SPA since M4 (docs/18 §4).
+        href: '/app/transactions',
+        reload: true,
         icon: ArrowLeftRight,
     },
     {

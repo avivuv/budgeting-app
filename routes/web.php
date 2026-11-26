@@ -11,7 +11,6 @@ use App\Http\Controllers\Web\Receipt\ReceiptController;
 use App\Http\Controllers\Web\Report\ReportController;
 use App\Http\Controllers\Web\Savings\SavingGoalController;
 use App\Http\Controllers\Web\SpaController;
-use App\Http\Controllers\Web\Transaction\TransactionController;
 use Illuminate\Support\Facades\Route;
 
 // No public landing page: guests end up on the login page, members on the dashboard.
@@ -34,9 +33,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('family')->group(function () {
         Route::get('dashboard', DashboardController::class)->name('dashboard');
 
-        Route::post('transactions/bulk', [TransactionController::class, 'bulk'])->name('transactions.bulk');
-        Route::post('transactions/parse', [TransactionController::class, 'parse'])->name('transactions.parse');
-        Route::resource('transactions', TransactionController::class)->except('show');
+        // Transactions moved to the SPA (M4, docs/18 §4): /api/v1/transactions only.
 
         Route::get('receipts', [ReceiptController::class, 'index'])->name('receipts.index');
         Route::post('receipts', [ReceiptController::class, 'store'])->name('receipts.store');

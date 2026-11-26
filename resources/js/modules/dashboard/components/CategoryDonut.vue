@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import type { InertiaLinkProps } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import BaseChart from '@/components/charts/BaseChart.vue';
 import { formatMoney, formatPercent } from '@/lib/money';
@@ -11,8 +9,8 @@ type Slice = App.DTOs.Dashboard.CategorySliceData;
 
 const props = defineProps<{
     slices: Slice[];
-    /** Drill-down to the transactions of a category. */
-    hrefFor: (slice: Slice) => NonNullable<InertiaLinkProps['href']>;
+    /** Drill-down to the SPA's transactions (a plain link since M4). */
+    hrefFor: (slice: Slice) => string;
 }>();
 
 // The category's own colour wins; otherwise the palette, in order (docs/14 §1.4).
@@ -45,7 +43,7 @@ const options = computed(() => ({
         />
         <ul class="flex flex-col gap-1">
             <li v-for="(slice, i) in slices" :key="slice.categoryId">
-                <Link
+                <a
                     :href="hrefFor(slice)"
                     class="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm hover:bg-muted"
                 >
@@ -62,7 +60,7 @@ const options = computed(() => ({
                     >
                         {{ formatPercent(slice.percentage) }}
                     </span>
-                </Link>
+                </a>
             </li>
         </ul>
     </div>

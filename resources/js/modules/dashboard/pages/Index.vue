@@ -8,7 +8,6 @@ import { TransactionItem } from '@/modules/transactions';
 import { dashboard } from '@/routes';
 import { index as budgetsIndex } from '@/routes/budgets';
 import { index as savingsIndex } from '@/routes/savings';
-import { index as transactionsIndex } from '@/routes/transactions';
 import BalanceHeader from '../components/BalanceHeader.vue';
 import CashflowChart from '../components/CashflowChart.vue';
 import CategoryDonut from '../components/CategoryDonut.vue';
@@ -58,19 +57,35 @@ function applyFilters(filters: DashboardFilters) {
     );
 }
 
-/** Drill-down: transactions of this period with the same wallet/member filter. */
+/**
+ * Drill-down: transactions of this period with the same wallet/member filter.
+ * The list lives in the SPA since M4, so this is a plain link with a query.
+ */
 function transactionsOf(query: Record<string, string | number | number[]>) {
-    return transactionsIndex({
-        query: {
-            from: props.period.start,
-            to: props.period.end,
-            wallet_id: props.filters.wallet
-                ? [props.filters.wallet]
-                : undefined,
-            user_id: props.filters.member ? [props.filters.member] : undefined,
-            ...query,
-        },
-    });
+    const search = new URLSearchParams();
+    const add = (key: string, value: string | number | (string | number)[]) => {
+        if (value === undefined || value === null || value === '') {
+            return;
+        }
+
+        (Array.isArray(value) ? value : [value]).forEach((entry) =>
+            search.append(`${key}[]`, String(entry)),
+        );
+    };
+
+    search.set('from', props.period.start);
+    search.set('to', props.period.end);
+    if (props.filters.wallet) {
+        add('wallet_id', props.filters.wallet);
+    }
+    if (props.filters.member) {
+        add('user_id', props.filters.member);
+    }
+    for (const [key, value] of Object.entries(query)) {
+        add(key, value);
+    }
+
+    return `/app/transactions?${search.toString()}`;
 }
 </script>
 
@@ -261,10 +276,10 @@ function transactionsOf(query: Record<string, string | number | number[]>) {
 
             <DashboardCard title="Transaksi terbaru">
                 <template #action>
-                    <Link
-                        :href="transactionsIndex()"
+                    <a
+                        href="/app/transactions"
                         class="text-sm font-medium text-primary"
-                        >Lihat semua</Link
+                        >Lihat semua</a
                     >
                 </template>
                 <Deferred data="recent">

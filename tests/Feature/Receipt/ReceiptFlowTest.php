@@ -139,9 +139,11 @@ it('saves one expense of the paid total with source receipt [BR-H01] [BR-H07]', 
     $this->parser->respondWith(reading());
     $receipt = upload(receiptImage());
 
-    $this->post("/receipts/{$receipt->id}/confirm", ['mode' => 'total'])->assertRedirect('/transactions');
+    // Confirming lands on the SPA (M4), carrying the message for its toast.
+    $this->post("/receipts/{$receipt->id}/confirm", ['mode' => 'total'])
+        ->assertRedirect('/app/transactions?toast=Struk+tersimpan+sebagai+transaksi.');
     // Pressing Simpan again changes nothing (BR-H07, BR-B13).
-    $this->post("/receipts/{$receipt->id}/confirm", ['mode' => 'total'])->assertRedirect('/transactions');
+    $this->post("/receipts/{$receipt->id}/confirm", ['mode' => 'total']);
 
     $transactions = Transaction::query()->get();
     expect($transactions)->toHaveCount(1)
@@ -161,7 +163,8 @@ it('splits per item category so the transactions add up to the receipt total [BR
     $this->parser->respondWith(reading());
     $receipt = upload(receiptImage());
 
-    $this->post("/receipts/{$receipt->id}/confirm", ['mode' => 'split'])->assertRedirect('/transactions');
+    $this->post("/receipts/{$receipt->id}/confirm", ['mode' => 'split'])
+        ->assertRedirect('/app/transactions?toast=Struk+tersimpan+sebagai+2+transaksi.');
 
     $byCategory = Transaction::query()->pluck('amount', 'category_id')->all();
 
@@ -197,7 +200,8 @@ it('saves the user corrections and keeps the AI reading for audit [BR-H09]', fun
         ->and(Transaction::query()->count())->toBe(0);
 
     // Split: the item without category follows the receipt category (food).
-    $this->post("/receipts/{$receipt->id}/confirm", ['mode' => 'split']);
+    $this->post("/receipts/{$receipt->id}/confirm", ['mode' => 'split'])
+        ->assertRedirect('/app/transactions?toast=Struk+tersimpan+sebagai+2+transaksi.');
 
     expect(Transaction::query()->pluck('amount', 'category_id')->all())
         ->toEqual([$this->groceries->id => 37_000, $this->food->id => 53_000]);

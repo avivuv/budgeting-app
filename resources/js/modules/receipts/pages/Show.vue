@@ -20,10 +20,6 @@ import { Spinner } from '@/components/ui/spinner';
 import { formatMoney } from '@/lib/money';
 import { categoryOptions } from '@/modules/categories';
 import { image, index } from '@/routes/receipts';
-import {
-    create as createTransaction,
-    index as transactionsIndex,
-} from '@/routes/transactions';
 import ReceiptStatusBadge from '../components/ReceiptStatusBadge.vue';
 import { flagMessages, isReading } from '../status';
 
@@ -222,7 +218,7 @@ function reject() {
                 </p>
                 <div class="flex flex-wrap justify-center gap-2">
                     <Button as-child>
-                        <Link :href="createTransaction()">Ketik manual</Link>
+                        <a href="/app/transactions/create">Ketik manual</a>
                     </Button>
                     <Button v-if="canEdit" variant="outline" @click="reject">
                         Hapus dari daftar
@@ -247,7 +243,7 @@ function reject() {
                         {{ receipt.totalFormatted }}
                     </p>
                     <Button as-child>
-                        <Link :href="transactionsIndex()">Lihat transaksi</Link>
+                        <a href="/app/transactions">Lihat transaksi</a>
                     </Button>
                 </template>
                 <template v-else>
