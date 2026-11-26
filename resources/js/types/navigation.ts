@@ -11,4 +11,10 @@ export type NavItem = {
     href: NonNullable<InertiaLinkProps['href']>;
     icon?: LucideIcon;
     isActive?: boolean;
+    /**
+     * A plain browser navigation instead of an Inertia visit. Needed while
+     * pages move to the SPA (docs/18 §4): an Inertia visit to a page the SPA
+     * serves (e.g. /app/wallets) replaces the document with a white modal.
+     */
+    reload?: boolean;
 };

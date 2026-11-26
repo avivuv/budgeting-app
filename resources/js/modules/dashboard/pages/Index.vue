@@ -243,10 +243,11 @@ function transactionsOf(query: Record<string, string | number | number[]>) {
 
                 <DashboardCard title="Saldo dompet">
                     <template #action>
-                        <Link
+                        <!-- The SPA page: a full page load, not an Inertia visit (M4). -->
+                        <a
                             href="/app/wallets"
                             class="text-sm font-medium text-primary"
-                            >Kelola</Link
+                            >Kelola</a
                         >
                     </template>
                     <Deferred data="wallets">

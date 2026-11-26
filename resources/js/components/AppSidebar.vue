@@ -67,8 +67,10 @@ const mainNavItems: NavItem[] = [
     },
     {
         title: 'Dompet',
-        // Wallets live in the SPA since M4 (docs/18 §4).
+        // Wallets live in the SPA since M4 (docs/18 §4): a full page load,
+        // not an Inertia visit.
         href: '/app/wallets',
+        reload: true,
         icon: Wallet,
     },
     {
