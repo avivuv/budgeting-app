@@ -103,7 +103,8 @@ SPA sungguhan di browser (desktop 1366px & HP Pixel 7) → REST API Laravel → 
 
 - Alur: login, dashboard + semua widget, pemilih periode, drill-down kategori, input cepat → simpan, filter & urut, aksi massal, budget + notifikasi, bottom nav, infinite scroll, filter sheet.
 - Hasil dicek di tampilan **dan langsung di database** (`frontend/tests/e2e/support/db.ts`, read-only): nominal integer, `source`, pencatat, tag, soft delete, flag alert budget, notifikasi.
-- Setiap test otomatis gagal bila ada error JavaScript / console (`support/fixtures.ts`).
+- Setiap test otomatis gagal bila ada error JavaScript / console (`support/fixtures.ts`). Pesan yang memang diharapkan (mis. 401 pertama dari `GET /me` sebelum login, atau 422 BR-C05 yang diuji) diizinkan per spec lewat `test.use({ allowedConsoleErrors: { patterns: [...] } })`.
+- Login dibatasi 5 percobaan/menit per email+IP: satu spec memakai satu kali masuk dan menjalankan beberapa langkah di dalamnya.
 - Menjalankan: build SPA lalu `pnpm run test:e2e` di `frontend/` (PHP 8.4 dari `$PHP` atau `php` di PATH; lokal memakai Chrome terpasang, CI memakai Chromium). Job `e2e` terpisah di CI.
 
 ## 3. Golden Dataset

@@ -90,6 +90,8 @@ Detail & alasan: [18-api-first-migration.md](18-api-first-migration.md). Web Ine
     - `GET /me` menambah `role_label`, `can.write/manage` per keluarga dan `unread_notifications`
     - Catatan untuk M4: payload laporan/dashboard (`SnakeCase`) belum bertipe di OpenAPI — beri tipe saat modulnya dipindah
 - ⬜ **M4 Pindah halaman per fitur** — halaman SPA + E2E → hapus halaman, controller, route & test Inertia-nya
+    - ✅ Dompet — selesai 26 Nov 2026: `modules/wallets` (daftar + saldo server, form tambah/ubah, arsip, hapus dengan BR-C05, pilihan jenis dari `meta.wallet_types`), E2E `wallets.spa.e2e.ts`; halaman & route web Dompet dihapus (sidebar lama & dashboard lama menuju `/app/wallets`)
+
 - ⬜ **M5 Bersih-bersih** — hapus Inertia, Wayfinder, `resources/js`; update CI & dokumen
 - 🎯 Setelah M2: API lengkap → aplikasi Android bisa mulai dikerjakan
 
