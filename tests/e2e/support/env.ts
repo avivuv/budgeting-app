@@ -20,6 +20,9 @@ export const e2eEnv: Record<string, string> = {
     TELESCOPE_ENABLED: 'false',
     RECEIPT_PARSER: 'fake',
     UPLOADS_DISK: 'local',
+    // Specs sign in one after another; the production default (5) would block
+    // the sixth (AUTH-23 covers the real limit).
+    LOGIN_ATTEMPTS_PER_MINUTE: '100',
 };
 
 export const DEMO = {

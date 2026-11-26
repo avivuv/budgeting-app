@@ -91,6 +91,7 @@ Detail & alasan: [18-api-first-migration.md](18-api-first-migration.md). Web Ine
     - Catatan untuk M4: payload laporan/dashboard (`SnakeCase`) belum bertipe di OpenAPI — beri tipe saat modulnya dipindah
 - ⬜ **M4 Pindah halaman per fitur** — halaman SPA + E2E → hapus halaman, controller, route & test Inertia-nya
     - ✅ Dompet — selesai 26 Nov 2026: `modules/wallets` (daftar + saldo server, form tambah/ubah, arsip, hapus dengan BR-C05, pilihan jenis dari `meta.wallet_types`), E2E `wallets.spa.e2e.ts`; halaman & route web Dompet dihapus (sidebar lama & dashboard lama menuju `/app/wallets`)
+    - ✅ Kategori — selesai 26 Nov 2026: `modules/categories` (pohon dua tingkat BR-E01, tambah/ubah/arsip, gabung BR-E03, hapus dengan penolakan bila dipakai, kata kunci BR-E05, `SearchableSelect` dipindah ke `core/components/form`), E2E `categories.spa.e2e.ts`; halaman & route web Kategori dihapus. Batas login bisa dikonfigurasi (`LOGIN_ATTEMPTS_PER_MINUTE`, dinaikkan hanya di environment E2E)
 
 - ⬜ **M5 Bersih-bersih** — hapus Inertia, Wayfinder, `resources/js`; update CI & dokumen
 - 🎯 Setelah M2: API lengkap → aplikasi Android bisa mulai dikerjakan
