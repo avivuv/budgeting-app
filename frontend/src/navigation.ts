@@ -35,7 +35,7 @@ export const navigation: Navigation = {
         { title: 'Budget', icon: PiggyBank, href: '/budgets' },
         { title: 'Tabungan', icon: Target, href: '/savings' },
         { title: 'Dompet', icon: Wallet, to: { name: 'wallets.index' } },
-        { title: 'Kategori', icon: Tags, href: '/categories' },
+        { title: 'Kategori', icon: Tags, to: { name: 'categories.index' } },
         { title: 'Anggota', icon: Users, href: '/members' },
     ],
     bottom: { left: [home, transactions], right: [reports] },

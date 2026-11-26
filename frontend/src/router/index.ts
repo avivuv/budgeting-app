@@ -3,6 +3,7 @@ import type { RouteRecordRaw } from 'vue-router';
 import { APP_BASE } from '@/core/lib/paths';
 import { useSession } from '@/core/stores/session';
 import { authRoutes } from '@/modules/auth';
+import { categoryRoutes } from '@/modules/categories';
 import { dashboardRoutes } from '@/modules/dashboard';
 import { onboardingRoutes } from '@/modules/onboarding';
 import { walletRoutes } from '@/modules/wallets';
@@ -25,6 +26,7 @@ const routes: RouteRecordRaw[] = [
     ...onboardingRoutes,
     ...dashboardRoutes,
     ...walletRoutes,
+    ...categoryRoutes,
     {
         path: '/:pathMatch(.*)*',
         name: 'not-found',
