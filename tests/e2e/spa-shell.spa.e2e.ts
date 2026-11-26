@@ -54,9 +54,9 @@ test('the owner signs in, sees the period summary from the API and signs out', a
     );
 
     // Menu items not yet moved to the SPA open the old pages.
-    await expect(page.getByRole('link', { name: 'Dompet' })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Kategori' })).toHaveAttribute(
         'href',
-        '/wallets',
+        '/categories',
     );
 
     await page.getByTestId('user-menu').click();

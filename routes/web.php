@@ -13,7 +13,6 @@ use App\Http\Controllers\Web\Report\ReportController;
 use App\Http\Controllers\Web\Savings\SavingGoalController;
 use App\Http\Controllers\Web\SpaController;
 use App\Http\Controllers\Web\Transaction\TransactionController;
-use App\Http\Controllers\Web\Wallet\WalletController;
 use Illuminate\Support\Facades\Route;
 
 // No public landing page: guests end up on the login page, members on the dashboard.
@@ -65,11 +64,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('savings/{goal}/contribute', [SavingGoalController::class, 'contribute'])->name('savings.contribute');
         Route::delete('savings/{goal}', [SavingGoalController::class, 'destroy'])->name('savings.destroy');
 
-        Route::get('wallets', [WalletController::class, 'index'])->name('wallets.index');
-        Route::post('wallets', [WalletController::class, 'store'])->name('wallets.store');
-        Route::put('wallets/{wallet}', [WalletController::class, 'update'])->name('wallets.update');
-        Route::patch('wallets/{wallet}/archive', [WalletController::class, 'archive'])->name('wallets.archive');
-        Route::delete('wallets/{wallet}', [WalletController::class, 'destroy'])->name('wallets.destroy');
+        // Wallets moved to the SPA (M4, docs/18 §4): /api/v1/wallets only.
 
         Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
         Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');

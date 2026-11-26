@@ -32,7 +32,6 @@ import { index as receiptsIndex } from '@/routes/receipts';
 import { index as reportsIndex } from '@/routes/reports';
 import { index as savingsIndex } from '@/routes/savings';
 import { index as transactionsIndex } from '@/routes/transactions';
-import { index as walletsIndex } from '@/routes/wallets';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -68,7 +67,8 @@ const mainNavItems: NavItem[] = [
     },
     {
         title: 'Dompet',
-        href: walletsIndex(),
+        // Wallets live in the SPA since M4 (docs/18 §4).
+        href: '/app/wallets',
         icon: Wallet,
     },
     {

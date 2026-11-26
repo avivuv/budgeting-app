@@ -9,7 +9,6 @@ import { dashboard } from '@/routes';
 import { index as budgetsIndex } from '@/routes/budgets';
 import { index as savingsIndex } from '@/routes/savings';
 import { index as transactionsIndex } from '@/routes/transactions';
-import { index as walletsIndex } from '@/routes/wallets';
 import BalanceHeader from '../components/BalanceHeader.vue';
 import CashflowChart from '../components/CashflowChart.vue';
 import CategoryDonut from '../components/CategoryDonut.vue';
@@ -245,7 +244,7 @@ function transactionsOf(query: Record<string, string | number | number[]>) {
                 <DashboardCard title="Saldo dompet">
                     <template #action>
                         <Link
-                            :href="walletsIndex()"
+                            href="/app/wallets"
                             class="text-sm font-medium text-primary"
                             >Kelola</Link
                         >
