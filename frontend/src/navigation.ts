@@ -22,7 +22,7 @@ const home = { title: 'Beranda', icon: LayoutGrid, to: { name: 'home' } };
 const transactions = {
     title: 'Transaksi',
     icon: ArrowLeftRight,
-    href: '/transactions',
+    to: { name: 'transactions.index' },
 };
 const reports = { title: 'Laporan', icon: ChartPie, href: '/reports' };
 
@@ -42,7 +42,7 @@ export const navigation: Navigation = {
     create: {
         title: 'Catat transaksi',
         icon: Plus,
-        href: '/transactions/create',
+        to: { name: 'transactions.create' },
         requires: 'write',
     },
     notifications: { title: 'Notifikasi', icon: Bell, href: '/notifications' },

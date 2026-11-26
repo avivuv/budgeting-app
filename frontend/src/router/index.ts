@@ -6,6 +6,7 @@ import { authRoutes } from '@/modules/auth';
 import { categoryRoutes } from '@/modules/categories';
 import { dashboardRoutes } from '@/modules/dashboard';
 import { onboardingRoutes } from '@/modules/onboarding';
+import { transactionRoutes } from '@/modules/transactions';
 import { walletRoutes } from '@/modules/wallets';
 import { decide } from './guards';
 
@@ -27,6 +28,7 @@ const routes: RouteRecordRaw[] = [
     ...dashboardRoutes,
     ...walletRoutes,
     ...categoryRoutes,
+    ...transactionRoutes,
     {
         path: '/:pathMatch(.*)*',
         name: 'not-found',
