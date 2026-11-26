@@ -5,6 +5,7 @@ import { useSession } from '@/core/stores/session';
 import { authRoutes } from '@/modules/auth';
 import { dashboardRoutes } from '@/modules/dashboard';
 import { onboardingRoutes } from '@/modules/onboarding';
+import { walletRoutes } from '@/modules/wallets';
 import { decide } from './guards';
 
 declare module 'vue-router' {
@@ -23,6 +24,7 @@ const routes: RouteRecordRaw[] = [
     ...authRoutes,
     ...onboardingRoutes,
     ...dashboardRoutes,
+    ...walletRoutes,
     {
         path: '/:pathMatch(.*)*',
         name: 'not-found',
