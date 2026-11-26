@@ -1128,6 +1128,8 @@ export interface components {
                 role: "owner" | "admin" | "member" | "viewer" | null;
                 /** @enum {string|null} */
                 role_label: "Pemilik" | "Admin" | "Anggota" | "Hanya lihat" | null;
+                /** @description The family's calendar: today & "max date" for forms (BR-B06, BR-D03). */
+                timezone: string;
                 can: {
                     write: boolean;
                     manage: boolean;
@@ -1343,6 +1345,8 @@ export interface components {
                 id: number;
                 name: string;
             } | null;
+            /** @description The backend decides who may change this row (BR-B09); clients only hide buttons. */
+            can_edit: boolean;
             created_at: string | null;
             updated_at: string | null;
         };
@@ -3436,8 +3440,12 @@ export interface operations {
                             totals: {
                                 income: number;
                                 expense: number;
+                                income_formatted: string;
+                                expense_formatted: string;
+                                net_formatted: string;
                             };
-                            daily: string;
+                            /** @description Keyed by date: an object, even when no day matched. */
+                            daily: unknown[];
                         };
                     };
                 };

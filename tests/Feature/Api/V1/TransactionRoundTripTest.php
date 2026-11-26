@@ -31,7 +31,10 @@ function apiBalances(): array
  */
 function apiTotals(string $query = ''): array
 {
-    return test()->getJson('/api/v1/transactions?'.$query)->assertOk()->json('meta.totals');
+    $totals = test()->getJson('/api/v1/transactions?'.$query)->assertOk()->json('meta.totals');
+
+    // The formatted copies are checked in TransactionTest (TRX-09).
+    return ['income' => $totals['income'], 'expense' => $totals['expense']];
 }
 
 it('reads back exactly what was created, and balances and totals follow [BR-A01] [BR-C01] [INV-02] [INV-03]', function () {

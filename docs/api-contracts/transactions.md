@@ -30,6 +30,7 @@ Skenario test: [test-cases/transactions.md](../test-cases/transactions.md) · Ru
 | `category`                 | `{ id, name }` \| null | `null` untuk transfer (BR-B03)                                                   |
 | `tags`                     | string[]               | huruf kecil, tanpa `#`                                                           |
 | `created_by`               | `{ id, name }`         | pencatat                                                                         |
+| `can_edit`                 | boolean                | boleh diubah/dihapus oleh user ini (BR-B09, dihitung backend)                    |
 | `created_at`, `updated_at` | datetime               | ISO 8601                                                                         |
 
 ---
@@ -45,15 +46,23 @@ Skenario test: [test-cases/transactions.md](../test-cases/transactions.md) · Ru
     "data": [Transaction, ...],
     "meta": {
         "current_page": 1, "last_page": 3, "per_page": 20, "total": 47,
-        "totals": { "income": 8000000, "expense": 2287500 },
-        "daily": { "2026-10-30": { "income": 0, "expense": 12500 } }
+        "totals": {
+            "income": 8000000, "expense": 2287500,
+            "income_formatted": "Rp 8.000.000", "expense_formatted": "Rp 2.287.500",
+            "net_formatted": "Rp 5.712.500"
+        },
+        "daily": {
+            "2026-10-30": { "income": 0, "expense": 12500,
+                            "income_formatted": "Rp 0", "expense_formatted": "Rp 12.500" }
+        }
     },
     "links": { "first": "...", "last": "...", "prev": null, "next": "..." }
 }
 ```
 
 - `meta.totals` = total **seluruh hasil filter** (bukan hanya halaman ini); transfer tidak dihitung (BR-B11, INV-06).
-- `meta.daily` = subtotal per tanggal untuk tanggal-tanggal di halaman ini, seluruh transaksi tanggal itu yang cocok filter (untuk tampilan kartu per tanggal di HP).
+- `meta.daily` = subtotal per tanggal untuk tanggal-tanggal di halaman ini, seluruh transaksi tanggal itu yang cocok filter (untuk tampilan kartu per tanggal di HP). Nominal mentah + `*_formatted`.
+- `meta.totals.net_formatted` untuk kolom Selisih; klien tidak menghitung sendiri (INV-06).
 - Transaksi terhapus tidak pernah muncul (BR-B08). Filter tidak valid → `422`.
 
 ---

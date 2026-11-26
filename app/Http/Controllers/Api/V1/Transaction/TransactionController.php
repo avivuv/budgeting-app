@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Transaction;
 
+use App\DTOs\Transaction\DailyTotalsData;
 use App\DTOs\Transaction\ParsedTransactionData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\Transaction\BulkTransactionRequest;
@@ -17,6 +18,7 @@ use App\Services\Activity\ActivityService;
 use App\Services\Transaction\TransactionParser;
 use App\Services\Transaction\TransactionService;
 use App\Services\Wallet\WalletService;
+use App\Support\Money\MoneyFormatter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -45,10 +47,22 @@ class TransactionController extends Controller
         $filter = $request->toFilter();
         $page = $this->transactions->paginate($filter, $request->perPage());
         $dates = array_values(array_unique(array_map(fn (Transaction $t): string => $t->date->toDateString(), $page->items())));
+        $totals = $this->transactions->totals($filter);
+        // Keyed by date: an object, even when no day matched.
+        $daily = array_map(
+            fn (array $day): array => DailyTotalsData::fromTotals($day)->toArray(),
+            $this->transactions->dailyTotals($filter, $dates),
+        );
 
         return TransactionResource::collection($page)->additional(['meta' => [
-            'totals' => $this->transactions->totals($filter),
-            'daily' => (object) $this->transactions->dailyTotals($filter, $dates),
+            'totals' => [
+                ...$totals,
+                'income_formatted' => MoneyFormatter::format($totals['income']),
+                'expense_formatted' => MoneyFormatter::format($totals['expense']),
+                'net_formatted' => MoneyFormatter::format($totals['income'] - $totals['expense']),
+            ],
+            // Keyed by date: an object, even when no day matched.
+            'daily' => $daily,
         ]]);
     }
 

@@ -35,12 +35,15 @@ it('matches income and expense across dashboard, report and API [INV-03] [BR-B08
     Sanctum::actingAs($this->golden->ayah, ['read']);
     $api = $this->getJson('/api/v1/transactions?from=2026-10-01&to=2026-10-31')->json('meta.totals');
 
+    // Only the money fields: the API also sends formatted copies (TRX-09).
+    $apiMoney = ['income' => $api['income'], 'expense' => $api['expense']];
+
     expect($report['income']->amount)->toBe(GoldenFamily::EXPECTED['income'])
         ->and($report['expense']->amount)->toBe(GoldenFamily::EXPECTED['expense'])
         ->and($report['net']->amount)->toBe(GoldenFamily::EXPECTED['net'])
         ->and($dashboard->income->amount)->toBe($report['income']->amount)
         ->and($dashboard->expense->amount)->toBe($report['expense']->amount)
-        ->and($api)->toBe(['income' => $report['income']->amount, 'expense' => $report['expense']->amount]);
+        ->and($apiMoney)->toBe(['income' => $report['income']->amount, 'expense' => $report['expense']->amount]);
 });
 
 it('carries the closing balance of one period into the next [INV-07] [BR-C02]', function () {

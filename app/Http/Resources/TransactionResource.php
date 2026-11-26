@@ -33,8 +33,17 @@ class TransactionResource extends JsonResource
             'category' => $this->whenLoaded('category', fn () => $this->category ? ['id' => $this->category->id, 'name' => $this->category->name] : null),
             'tags' => $this->whenLoaded('tags', fn () => $this->tags->map(fn (Tag $tag): string => $tag->name)->values()),
             'created_by' => $this->whenLoaded('creator', fn () => $this->creator ? ['id' => $this->creator->id, 'name' => $this->creator->name] : null),
+            // The backend decides who may change this row (BR-B09); clients only hide buttons.
+            'can_edit' => $this->canEdit($request),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];
+    }
+
+    private function canEdit(Request $request): bool
+    {
+        $user = $request->user();
+
+        return $user !== null && $user->can('update', $this->resource);
     }
 }

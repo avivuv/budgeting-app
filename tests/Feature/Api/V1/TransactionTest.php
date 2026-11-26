@@ -56,11 +56,15 @@ function balances(): array
 }
 
 /**
+ * The money part of meta.totals (the formatted copies are checked in TRX-09).
+ *
  * @return array{income: int, expense: int}
  */
 function totals(string $query = ''): array
 {
-    return test()->getJson('/api/v1/transactions?'.$query)->assertOk()->json('meta.totals');
+    $totals = test()->getJson('/api/v1/transactions?'.$query)->assertOk()->json('meta.totals');
+
+    return ['income' => $totals['income'], 'expense' => $totals['expense']];
 }
 
 function goldenTransaction(int $amount): Transaction
@@ -192,7 +196,13 @@ describe('positive', function () {
         $response = $this->getJson("/api/v1/transactions?type=expense&category_id[]={$food->id}&from=2026-10-01&to=2026-10-31")->assertOk();
 
         expect(collect($response->json('data'))->pluck('amount')->sort()->values()->all())->toBe([250_000, 400_000])
-            ->and($response->json('meta.totals'))->toBe(['income' => 0, 'expense' => GoldenFamily::EXPECTED['food_including_restaurant']]);
+            ->and($response->json('meta.totals'))->toBe([
+                'income' => 0,
+                'expense' => GoldenFamily::EXPECTED['food_including_restaurant'],
+                'income_formatted' => 'Rp 0',
+                'expense_formatted' => 'Rp 650.000',
+                'net_formatted' => '-Rp 650.000',
+            ]);
     });
 
     it('[TRX-10] sorts by amount and pages, with daily subtotals for the page [INV-06]', function () {
@@ -204,8 +214,14 @@ describe('positive', function () {
             ->and($response->json('meta.total'))->toBe(5)
             ->and($response->json('meta.last_page'))->toBe(3)
             ->and($response->json('meta.daily'))->toBe([
-                '2026-10-05' => ['income' => 0, 'expense' => 1_500_000],
-                '2026-10-20' => ['income' => 0, 'expense' => 400_000],
+                '2026-10-05' => [
+                    'income' => 0, 'expense' => 1_500_000,
+                    'income_formatted' => 'Rp 0', 'expense_formatted' => 'Rp 1.500.000',
+                ],
+                '2026-10-20' => [
+                    'income' => 0, 'expense' => 400_000,
+                    'income_formatted' => 'Rp 0', 'expense_formatted' => 'Rp 400.000',
+                ],
             ]);
     });
 

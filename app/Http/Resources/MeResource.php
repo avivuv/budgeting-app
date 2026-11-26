@@ -45,6 +45,8 @@ class MeResource extends JsonResource
                 'name' => $family->name,
                 'role' => $family->membership?->role->value,
                 'role_label' => $family->membership?->role->label(),
+                // The family's calendar: today & "max date" for forms (BR-B06, BR-D03).
+                'timezone' => $family->timezone,
                 'can' => [
                     'write' => $family->membership?->role->canWrite() ?? false,
                     'manage' => $family->membership?->role->canManage() ?? false,

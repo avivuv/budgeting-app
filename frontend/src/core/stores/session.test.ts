@@ -25,6 +25,7 @@ const me = (overrides: Partial<Me> = {}): Me => ({
             name: 'Keluarga Golden',
             role: 'owner',
             role_label: 'Pemilik',
+            timezone: 'Asia/Jakarta',
             can: { write: true, manage: true },
         },
         {
@@ -32,6 +33,7 @@ const me = (overrides: Partial<Me> = {}): Me => ({
             name: 'Keluarga Kakek',
             role: 'viewer',
             role_label: 'Hanya lihat',
+            timezone: 'Asia/Jakarta',
             can: { write: false, manage: false },
         },
     ],
