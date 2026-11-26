@@ -7,6 +7,12 @@ const PNG = Buffer.from(
     'base64',
 );
 
+// Confirming lands on the SPA: its first GET /me answers 401 by design, and
+// Inertia::location answers an Inertia visit with 409 + the new location.
+test.use({
+    allowedConsoleErrors: { patterns: [/status of 401/, /status of 409/] },
+});
+
 test('scan a receipt, correct it and split it per item category', async ({
     page,
     browser,
@@ -35,7 +41,8 @@ test('scan a receipt, correct it and split it per item category', async ({
     await page.getByLabel('Toko / penerima').fill('Indomaret Kemang');
     await page.getByRole('button', { name: 'Pecah per item' }).click();
 
-    await expect(page).toHaveURL(/\/transactions/);
+    // Transactions are in the SPA since M4 (a full page load after confirm).
+    await expect(page).toHaveURL(/\/app\/transactions/, { timeout: 20_000 });
     await expect(
         page.getByText(/Struk tersimpan sebagai \d+ transaksi\./),
     ).toBeVisible();

@@ -54,6 +54,7 @@ test('a category in the donut opens its transactions', async ({ page }) => {
         .first()
         .click();
 
-    await expect(page).toHaveURL(/\/transactions\?.*category_id/);
+    // Transactions moved to the SPA (M4): a full page load with the filter.
+    await expect(page).toHaveURL(/\/app\/transactions\?.*category_id/);
     await expect(page.getByText('sesuai filter')).toBeVisible();
 });
