@@ -23,6 +23,9 @@ export const e2eEnv: Record<string, string> = {
     // Specs sign in one after another; the production default (5) would block
     // the sixth (AUTH-23 covers the real limit).
     LOGIN_ATTEMPTS_PER_MINUTE: '100',
+    // Same for the API: back-to-back SPA specs as one user pass 60 requests
+    // a minute (ERR-07 covers the real limit).
+    API_REQUESTS_PER_MINUTE: '1000',
 };
 
 export const DEMO = {

@@ -91,3 +91,25 @@ it('[ERR-06] names the broken business rule [BR-C05]', function () {
 
     expect($wallet->fresh())->not->toBeNull();
 });
+
+it('[ERR-07] answers 429 after 60 requests a minute, only for that user', function () {
+    // GIVEN two members signed in to the same family
+    $owner = User::factory()->create();
+    $family = createFamily($owner);
+    $member = addMember($family, FamilyRole::Member);
+
+    // WHEN the owner sends 61 requests within one minute
+    Sanctum::actingAs($owner, ['read']);
+    foreach (range(1, 60) as $ignored) {
+        $this->getJson('/api/v1/wallets')->assertOk();
+    }
+
+    // THEN the 61st is refused in Indonesian
+    $this->getJson('/api/v1/wallets')
+        ->assertTooManyRequests()
+        ->assertJsonPath('message', fn (string $message): bool => str_starts_with($message, 'Terlalu banyak permintaan.'));
+
+    // AND another member is not blocked
+    Sanctum::actingAs($member, ['read']);
+    $this->getJson('/api/v1/wallets')->assertOk();
+});

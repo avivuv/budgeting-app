@@ -75,7 +75,7 @@ class AppServiceProvider extends ServiceProvider
                 && (app(FamilyService::class)->roleOf($tenant->get(), $user)?->canManage() ?? false);
         });
 
-        // REST API: 60 requests per minute per token, or per user for the SPA session (docs/13-rest-api.md).
+        // REST API: 60 requests per minute per token, or per user for the SPA session (docs/13-rest-api.md, ERR-07).
         RateLimiter::for('api', function (Request $request): Limit {
             $user = $request->user();
             $key = match (true) {
@@ -84,7 +84,7 @@ class AppServiceProvider extends ServiceProvider
                 default => 'user:'.$user->getAuthIdentifier(),
             };
 
-            return Limit::perMinute(60)->by($key);
+            return Limit::perMinute(max(1, (int) config('api-limits.requests_per_minute')))->by($key);
         });
 
         // ProcessReceiptJob: stay under the AI provider's free-tier rate (docs/06 §5.1).
