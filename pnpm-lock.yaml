@@ -279,6 +279,9 @@ importers:
       '@vueuse/core':
         specifier: ^12.8.2
         version: 12.8.2(typescript@5.9.3)
+      apexcharts:
+        specifier: 8.7.0
+        version: 8.7.0
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1

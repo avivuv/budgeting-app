@@ -1,4 +1,5 @@
 export { transactionRoutes } from './routes';
+export { default as TransactionItem } from './components/TransactionItem.vue';
 export {
     TYPE_STYLE,
     SOURCE_LABEL,
