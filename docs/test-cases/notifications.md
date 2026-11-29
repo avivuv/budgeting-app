@@ -2,7 +2,7 @@
 
 **Form**: lonceng dengan jumlah belum dibaca · daftar notifikasi (ketuk = buka & tandai dibaca) · "tandai semua dibaca".
 **Logika**: peringatan budget 80%/100% dikirim ke semua anggota sekali per periode (BR-F05) · notifikasi milik user, tidak bisa dibaca/ditandai user lain.
-**Kontrak**: [api-contracts/notifications.md](../api-contracts/notifications.md) · Test: `tests/Feature/Api/V1/NotificationTest.php` (+ `BudgetTest` untuk kapan notifikasi dikirim)
+**Kontrak**: [api-contracts/notifications.md](../api-contracts/notifications.md) · Test: `tests/Feature/Api/V1/NotificationTest.php` (+ `BudgetTest` untuk kapan notifikasi dikirim) · E2E SPA: `tests/e2e/notifications.spa.e2e.ts` (NOT-02, NOT-03 lewat halaman)
 
 Data awal = keluarga golden; Ayah mengatur budget Makanan 800rb (realisasi 650rb = 81,3%) → Ayah & Ibu masing-masing menerima 1 notifikasi 80%.
 

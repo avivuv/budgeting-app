@@ -44,3 +44,8 @@ Body `{ "id": "<uuid>" }` untuk satu notifikasi, atau `{}` untuk semua. **Respon
 
 - Endpoint baru. Notifikasi budget kini menyimpan `period` (sebelumnya hanya URL halaman web).
 - Waktu dalam ISO 8601 (+ teks relatif), bukan hanya "5 menit yang lalu".
+
+## Penyesuaian M4 (29 Nov 2026)
+
+- `data` kini lewat `NotificationResource`, sehingga bertipe di OpenAPI (`NotificationResource[]`); isi JSON tidak berubah.
+- Halaman web lama `/notifications` dihapus; web memakai `/app/notifications` (SPA) di atas endpoint ini.

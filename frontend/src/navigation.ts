@@ -61,7 +61,11 @@ export const navigation: Navigation = {
         to: { name: 'transactions.create' },
         requires: 'write',
     },
-    notifications: { title: 'Notifikasi', icon: Bell, href: '/notifications' },
+    notifications: {
+        title: 'Notifikasi',
+        icon: Bell,
+        to: { name: 'notifications.index' },
+    },
     settings: {
         title: 'Pengaturan',
         icon: Settings,

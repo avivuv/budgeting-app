@@ -6,6 +6,7 @@ namespace App\Services\User;
 
 use App\Models\User;
 use App\Repositories\Contracts\UserRepositoryInterface;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Notifications\DatabaseNotification;
 
@@ -27,46 +28,14 @@ class NotificationService
     }
 
     /**
-     * @return list<array{id: string, title: string, message: string, url: string|null, read: bool, createdAt: string}>
-     */
-    public function latest(User $user): array
-    {
-        return array_values($this->users->notifications($user, self::LIST_LIMIT)
-            ->map(fn (DatabaseNotification $notification): array => [
-                'id' => (string) $notification->id,
-                'title' => (string) ($notification->data['title'] ?? 'Notifikasi'),
-                'message' => (string) ($notification->data['message'] ?? ''),
-                'url' => isset($notification->data['url']) ? (string) $notification->data['url'] : null,
-                'read' => $notification->read_at !== null,
-                'createdAt' => $notification->created_at?->diffForHumans() ?? '',
-            ])
-            ->all());
-    }
-
-    /**
-     * REST API feed (docs/api-contracts/notifications.md): what the notification
-     * is about, so web and Android can open the right screen.
+     * Newest notifications across the user's families
+     * (docs/api-contracts/notifications.md); shaped by NotificationResource.
      *
-     * @return list<array<string, mixed>>
+     * @return Collection<int, DatabaseNotification>
      */
-    public function feed(User $user): array
+    public function feed(User $user): Collection
     {
-        return array_values($this->users->notifications($user, self::LIST_LIMIT)
-            ->map(fn (DatabaseNotification $notification): array => [
-                'id' => (string) $notification->id,
-                'kind' => isset($notification->data['kind']) ? (string) $notification->data['kind'] : null,
-                'title' => (string) ($notification->data['title'] ?? 'Notifikasi'),
-                'message' => (string) ($notification->data['message'] ?? ''),
-                'family_id' => isset($notification->data['family_id']) ? (int) $notification->data['family_id'] : null,
-                'subject' => array_filter([
-                    'budget_id' => $notification->data['budget_id'] ?? null,
-                    'period' => $notification->data['period'] ?? null,
-                ], fn (mixed $value): bool => $value !== null) ?: null,
-                'read' => $notification->read_at !== null,
-                'created_at' => $notification->created_at?->toIso8601String(),
-                'created_at_human' => $notification->created_at?->diffForHumans(),
-            ])
-            ->all());
+        return $this->users->notifications($user, self::LIST_LIMIT);
     }
 
     /**

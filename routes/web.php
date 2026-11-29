@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Web\Family\SwitchFamilyController;
-use App\Http\Controllers\Web\NotificationController;
 use App\Http\Controllers\Web\Report\ReportController;
 use App\Http\Controllers\Web\SpaController;
 use Illuminate\Http\Request;
@@ -33,8 +32,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         // Transactions moved to the SPA (M4, docs/18 §4): /api/v1/transactions only.
 
-        Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
-        Route::post('notifications/read', [NotificationController::class, 'read'])->name('notifications.read');
+        // Notifications moved to the SPA (M4, docs/18 §4): /api/v1/notifications only.
 
         Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
         Route::get('reports/export', [ReportController::class, 'export'])->name('reports.export');

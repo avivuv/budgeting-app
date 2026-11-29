@@ -1228,6 +1228,22 @@ export interface components {
         MergeCategoryRequest: {
             target_id: number;
         };
+        /** NotificationResource */
+        NotificationResource: {
+            id: string;
+            kind: string | null;
+            title: string;
+            message: string;
+            family_id: number | null;
+            /** @description What the notification points at; `budget_threshold` has both keys. */
+            subject: {
+                budget_id?: number;
+                period?: string;
+            } | null;
+            read: boolean;
+            created_at: string | null;
+            created_at_human: string | null;
+        };
         /** ParseTransactionRequest */
         ParseTransactionRequest: {
             text: string;
@@ -2456,13 +2472,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Array of `NotificationResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: components["schemas"]["NotificationResource"][];
                         meta: {
                             unread_count: number;
                         };
