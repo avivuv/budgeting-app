@@ -50,13 +50,22 @@ class BudgetThresholdNotification extends Notification implements ShouldQueue
         return "{$this->spentFormatted} dari {$this->amountFormatted} ({$this->percentageText}) terpakai di periode {$this->periodLabel}.";
     }
 
+    /**
+     * The budget page of that period. Stored in the notification, so it uses
+     * the final path: /budgets forwards to the SPA until it moves to / (M5).
+     */
+    private function path(): string
+    {
+        return '/budgets?period='.$this->periodKey;
+    }
+
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
             ->subject("{$this->title()} · {$this->familyName}")
             ->greeting('Halo!')
             ->line($this->message())
-            ->action('Lihat budget', route('budgets.index', ['period' => $this->periodKey]))
+            ->action('Lihat budget', url($this->path()))
             ->line('Notifikasi ini dikirim sekali untuk setiap ambang (80% dan 100%) per periode.');
     }
 
@@ -73,7 +82,7 @@ class BudgetThresholdNotification extends Notification implements ShouldQueue
             'threshold' => $this->threshold,
             'title' => $this->title(),
             'message' => $this->message(),
-            'url' => route('budgets.index', ['period' => $this->periodKey], absolute: false),
+            'url' => $this->path(),
         ];
     }
 }

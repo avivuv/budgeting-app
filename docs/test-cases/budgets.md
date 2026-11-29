@@ -22,6 +22,7 @@ Data awal = keluarga golden: pengeluaran Oktober 2026 kategori Makanan 650.000 (
 | BUD-10 | Ibu (member) membuka budget                                                                   | 200, angka sama dengan Ayah, `meta.can_manage` false                                                                        |
 | BUD-11 | Ayah mengatur budget Makanan 700rb (realisasi 650rb = 92,9%), lalu menyimpan ulang nilai sama | Notifikasi 80% terkirim ke anggota **sekali** saja (BR-F05)                                                                 |
 | BUD-12 | Budget yang sudah ada di kategori yang kemudian diarsipkan diubah nominalnya                  | 200; nominal berubah (BR-F09 hanya untuk budget baru)                                                                       |
+| BUD-13 | Budget Makanan 700rb melewati 80%; anggota membuka notifikasinya                              | `url` notifikasi = `/budgets?period=2026-10`; tautan itu membuka halaman SPA (dialihkan ke `/app/budgets` sampai M5)        |
 
 ## Negatif
 

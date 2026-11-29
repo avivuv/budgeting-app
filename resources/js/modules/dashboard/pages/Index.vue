@@ -6,7 +6,6 @@ import { BudgetProgress } from '@/modules/budgets';
 import { SavingGoalCard } from '@/modules/savings';
 import { TransactionItem } from '@/modules/transactions';
 import { dashboard } from '@/routes';
-import { index as budgetsIndex } from '@/routes/budgets';
 import { index as savingsIndex } from '@/routes/savings';
 import BalanceHeader from '../components/BalanceHeader.vue';
 import CashflowChart from '../components/CashflowChart.vue';
@@ -205,12 +204,11 @@ function transactionsOf(query: Record<string, string | number | number[]>) {
             <div class="flex flex-col gap-4">
                 <DashboardCard title="Budget">
                     <template #action>
-                        <Link
-                            :href="
-                                budgetsIndex({ query: { period: period.key } })
-                            "
+                        <!-- The SPA page: a full page load, not an Inertia visit (M4). -->
+                        <a
+                            :href="`/app/budgets?period=${period.key}`"
                             class="text-sm font-medium text-primary"
-                            >Atur</Link
+                            >Atur</a
                         >
                     </template>
                     <Deferred data="budgets">

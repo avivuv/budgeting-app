@@ -25,7 +25,6 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
-import { index as budgetsIndex } from '@/routes/budgets';
 import { index as membersIndex } from '@/routes/members';
 import { index as receiptsIndex } from '@/routes/receipts';
 import { index as reportsIndex } from '@/routes/reports';
@@ -57,7 +56,9 @@ const mainNavItems: NavItem[] = [
     },
     {
         title: 'Budget',
-        href: budgetsIndex(),
+        // Budgets live in the SPA since M4 (docs/18 §4).
+        href: '/app/budgets',
+        reload: true,
         icon: PiggyBank,
     },
     {

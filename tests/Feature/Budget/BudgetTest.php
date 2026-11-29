@@ -2,7 +2,6 @@
 
 use App\DTOs\Transaction\TransactionData;
 use App\Enums\BudgetStatus;
-use App\Enums\FamilyRole;
 use App\Enums\TransactionType;
 use App\Exceptions\Budget\BudgetRuleException;
 use App\Models\Budget;
@@ -15,7 +14,6 @@ use App\Services\Report\PeriodService;
 use App\Services\Transaction\TransactionService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Notification;
-use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Fixtures\GoldenFamily;
 
 beforeEach(function () {
@@ -153,51 +151,6 @@ it('does not double count a sub-category budget in the totals', function () {
         ->and($totals['spent'])->toBe(650_000);
 });
 
-it('shows the budget page to members and lets owners manage it', function () {
-    budgets()->set($this->golden->categories['Makanan']->id, $this->period, 800_000);
-
-    $this->actingAs($this->golden->ibu)
-        ->get(route('budgets.index'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('budgets/Index')
-            ->where('budgets.0.spent', 650_000)
-            ->where('budgets.0.status', 'warning')
-            ->where('totals.amount', 800_000)
-            ->where('canManage', false));
-
-    $this->actingAs($this->golden->ayah)
-        ->post(route('budgets.store'), ['category_id' => $this->golden->categories['Transportasi']->id, 'amount' => '300rb'])
-        ->assertRedirect(route('budgets.index', ['period' => '2026-10']));
-
-    expect(Budget::query()->where('amount', 300_000)->exists())->toBeTrue();
-});
-
-it('does not let members or viewers change budgets', function () {
-    $viewer = addMember($this->golden->family, FamilyRole::Viewer);
-
-    foreach ([$this->golden->ibu, $viewer] as $user) {
-        $this->actingAs($user)
-            ->post(route('budgets.store'), ['category_id' => $this->golden->categories['Makanan']->id, 'amount' => 100_000])
-            ->assertForbidden();
-    }
-});
-
-it('plans one period ahead but not further', function () {
-    $this->actingAs($this->golden->ayah)
-        ->get(route('budgets.index', ['period' => '2027-03']))
-        ->assertInertia(fn (Assert $page) => $page->where('period.key', '2026-11')->where('period.nextKey', null));
-});
-
-it('copies budgets from the web page [BR-F07]', function () {
-    budgets()->set($this->golden->categories['Makanan']->id, app(PeriodService::class)->previous($this->period), 800_000);
-
-    $this->actingAs($this->golden->ayah)
-        ->post(route('budgets.copy'), ['period' => '2026-10'])
-        ->assertRedirect();
-
-    expect(Budget::query()->where('period', '2026-10-01')->count())->toBe(1);
-});
-
 it('hides budgets of other families [BR-I06]', function () {
     budgets()->set($this->golden->categories['Makanan']->id, $this->period, 800_000);
     $budget = Budget::query()->firstOrFail();
@@ -205,6 +158,7 @@ it('hides budgets of other families [BR-I06]', function () {
     $neighbour = User::factory()->create();
     createFamily($neighbour, 'Tetangga');
 
-    $this->actingAs($neighbour)->delete(route('budgets.destroy', $budget))->assertNotFound();
-    expect(budgets()->overview($this->period))->toBe([]);
+    // The neighbour's family is active now: the budget is out of scope (fail closed).
+    expect(Budget::query()->find($budget->id))->toBeNull()
+        ->and(budgets()->overview($this->period))->toBe([]);
 });

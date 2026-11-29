@@ -252,6 +252,26 @@ describe('positive', function () {
             ->assertJsonPath('data.0.amount', 200_000)
             ->assertJsonPath('data.0.category.is_archived', true);
     });
+
+    it('[BUD-13] links the budget alert to the budget page of that period, which opens the SPA [BR-F05]', function () {
+        // GIVEN Ayah (owner) and 650.000 spent on food this period
+        budgetAs($this->golden->ayah);
+
+        // WHEN a 700rb food budget passes 80%
+        putBudgets([[$this->food, '700rb']])->assertOk();
+
+        // THEN the alert of every member links to the October budget page
+        Notification::assertSentTo(
+            $this->golden->ibu,
+            BudgetThresholdNotification::class,
+            fn (BudgetThresholdNotification $alert): bool => $alert->toArray($this->golden->ibu)['url'] === '/budgets?period=2026-10',
+        );
+
+        // AND that link opens the SPA page (until the SPA moves to /, M5)
+        $this->actingAs($this->golden->ibu)
+            ->get('/budgets?period=2026-10')
+            ->assertRedirect('/app/budgets?period=2026-10');
+    });
 });
 
 describe('negative', function () {

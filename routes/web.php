@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Web\Budget\BudgetController;
 use App\Http\Controllers\Web\Dashboard\DashboardController;
 use App\Http\Controllers\Web\Family\InvitationController;
 use App\Http\Controllers\Web\Family\MemberController;
@@ -11,6 +10,7 @@ use App\Http\Controllers\Web\Receipt\ReceiptController;
 use App\Http\Controllers\Web\Report\ReportController;
 use App\Http\Controllers\Web\Savings\SavingGoalController;
 use App\Http\Controllers\Web\SpaController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // No public landing page: guests end up on the login page, members on the dashboard.
@@ -49,10 +49,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
         Route::get('reports/export', [ReportController::class, 'export'])->name('reports.export');
 
-        Route::get('budgets', [BudgetController::class, 'index'])->name('budgets.index');
-        Route::post('budgets', [BudgetController::class, 'store'])->name('budgets.store');
-        Route::post('budgets/copy', [BudgetController::class, 'copy'])->name('budgets.copy');
-        Route::delete('budgets/{budget}', [BudgetController::class, 'destroy'])->name('budgets.destroy');
+        // Budgets moved to the SPA (M4, docs/18 §4): /api/v1/budgets only.
+        // Alerts link to /budgets, which forwards to the SPA until it moves to / (M5).
+        Route::get('budgets', fn (Request $request) => redirect('/app/budgets'.($request->getQueryString() ? '?'.$request->getQueryString() : '')))
+            ->name('budgets.index');
 
         Route::get('savings', [SavingGoalController::class, 'index'])->name('savings.index');
         Route::post('savings', [SavingGoalController::class, 'store'])->name('savings.store');

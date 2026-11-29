@@ -32,8 +32,10 @@ function open(item: Item) {
         { id: item.id },
         {
             onSuccess: () => {
+                // A full page load: the target may already be an SPA page
+                // (budgets, M4), which an Inertia visit cannot open.
                 if (item.url) {
-                    router.visit(item.url);
+                    window.location.assign(item.url);
                 }
             },
         },
