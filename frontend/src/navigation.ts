@@ -32,7 +32,7 @@ export const navigation: Navigation = {
         transactions,
         { title: 'Scan struk', icon: ScanLine, href: '/receipts' },
         reports,
-        { title: 'Budget', icon: PiggyBank, href: '/budgets' },
+        { title: 'Budget', icon: PiggyBank, to: { name: 'budgets.index' } },
         { title: 'Tabungan', icon: Target, href: '/savings' },
         { title: 'Dompet', icon: Wallet, to: { name: 'wallets.index' } },
         { title: 'Kategori', icon: Tags, to: { name: 'categories.index' } },
