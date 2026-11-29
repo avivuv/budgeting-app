@@ -63,3 +63,19 @@ it('forwards old family addresses to the SPA (onboarding, invitation links in se
     ['/onboarding', '/app/onboarding'],
     ['/invitations/abc123', '/app/invitations/abc123'],
 ]);
+
+it('forwards the old settings pages to the SPA', function (string $old, string $new) {
+    $this->get($old)->assertRedirect($new);
+})->with([
+    ['/settings', '/app/settings/profile'],
+    ['/settings/profile', '/app/settings/profile'],
+    ['/settings/appearance', '/app/settings/profile'],
+    ['/settings/security', '/app/settings/security'],
+    ['/settings/api-tokens', '/app/settings/api-tokens'],
+]);
+
+it('points password managers at the SPA security page for passkeys', function () {
+    $this->getJson('/.well-known/passkey-endpoints')
+        ->assertOk()
+        ->assertExactJson(['enroll' => url('/app/settings/security'), 'manage' => url('/app/settings/security')]);
+});

@@ -6,12 +6,13 @@ namespace App\Http\Controllers\Api\V1\Account;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\Account\ApiTokenRequest;
+use App\Http\Resources\ApiTokenResource;
 use App\Models\User;
 use App\Services\User\ApiTokenService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
-use Laravel\Sanctum\PersonalAccessToken;
 
 /**
  * Personal API tokens of the signed-in user (docs/api-contracts/settings.md).
@@ -21,16 +22,12 @@ class ApiTokenController extends Controller
 {
     public function __construct(private readonly ApiTokenService $tokens) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(Request $request): AnonymousResourceCollection
     {
         /** @var User $user */
         $user = $request->user();
-        // The SPA session carries no personal token (only a transient one).
-        $currentId = $request->bearerToken() !== null ? $user->currentAccessToken()->id : null;
 
-        return response()->json(['data' => $this->tokens->list($user)
-            ->map(fn (PersonalAccessToken $token): array => $this->token($token, $currentId))
-            ->values()]);
+        return ApiTokenResource::collection($this->tokens->list($user));
     }
 
     public function store(ApiTokenRequest $request): JsonResponse
@@ -41,7 +38,11 @@ class ApiTokenController extends Controller
 
         return response()->json([
             'message' => 'Token dibuat. Salin sekarang, token tidak akan ditampilkan lagi.',
-            'data' => [...$this->token($new->accessToken, null), 'plain_text_token' => $new->plainTextToken],
+            'data' => [
+                ...(new ApiTokenResource($new->accessToken))->resolve($request),
+                /** Shown only in this response. */
+                'plain_text_token' => $new->plainTextToken,
+            ],
         ], 201);
     }
 
@@ -53,20 +54,5 @@ class ApiTokenController extends Controller
         abort_unless($this->tokens->revoke($user, $token), 404);
 
         return response()->noContent();
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function token(PersonalAccessToken $token, ?int $currentId): array
-    {
-        return [
-            'id' => $token->id,
-            'name' => $token->name,
-            'can_write' => in_array(ApiTokenService::WRITE, $token->abilities ?? [], true),
-            'last_used_at' => $token->last_used_at?->toIso8601String(),
-            'expires_at' => $token->expires_at?->toIso8601String(),
-            'is_current' => $token->id === $currentId,
-        ];
     }
 }

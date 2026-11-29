@@ -69,7 +69,7 @@ export const navigation: Navigation = {
     settings: {
         title: 'Pengaturan',
         icon: Settings,
-        href: '/settings/profile',
+        to: { name: 'settings.profile' },
     },
     createFamily: {
         title: 'Buat keluarga baru',

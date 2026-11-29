@@ -958,6 +958,16 @@ export interface components {
             name: string;
             can_write?: boolean;
         };
+        /** ApiTokenResource */
+        ApiTokenResource: {
+            id: number;
+            name: string;
+            can_write: boolean;
+            last_used_at: string | null;
+            expires_at: string | null;
+            /** @description The token this request is made with (never true for the SPA session). */
+            is_current: boolean;
+        };
         /**
          * Appearance
          * @enum {string}
@@ -1247,6 +1257,15 @@ export interface components {
         /** ParseTransactionRequest */
         ParseTransactionRequest: {
             text: string;
+        };
+        /** PasskeyResource */
+        PasskeyResource: {
+            id: number;
+            name: string;
+            /** @description Password manager or device that holds it, when known. */
+            authenticator: string | null;
+            created_at: string | null;
+            last_used_at: string | null;
         };
         /** PasskeyVerificationRequest */
         PasskeyVerificationRequest: {
@@ -1630,13 +1649,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Array of `ApiTokenResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        data: string[];
+                        data: components["schemas"]["ApiTokenResource"][];
                     };
                 };
             };
@@ -1665,13 +1685,10 @@ export interface operations {
                         /** @constant */
                         message: "Token dibuat. Salin sekarang, token tidak akan ditampilkan lagi.";
                         data: {
-                            id: number;
-                            name: string;
-                            can_write: boolean;
-                            last_used_at: string | null;
-                            expires_at: string | null;
-                            is_current: boolean;
+                            /** @description Shown only in this response. */
                             plain_text_token: string;
+                        } & {
+                            [key: string]: unknown;
                         };
                     };
                 };
@@ -3282,13 +3299,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Array of `PasskeyResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        data: string[];
+                        data: components["schemas"]["PasskeyResource"][];
                     };
                 };
             };
@@ -3316,8 +3334,9 @@ export interface operations {
                     "application/json": {
                         data: {
                             qr_code_svg: string;
-                            setup_key: unknown;
-                            recovery_codes: unknown[];
+                            /** @description Secret to type into the authenticator app when the QR cannot be scanned. */
+                            setup_key: string;
+                            recovery_codes: string[];
                         };
                     };
                 };
@@ -3398,7 +3417,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: string[];
                     };
                 };
             };

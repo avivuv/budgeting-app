@@ -103,7 +103,7 @@ test('the owner plans, changes, copies and deletes budgets', async ({
         .getByRole('button', { name: 'Ubah budget Belanja Harian' })
         .click();
     await expect(dialog.getByLabel('Nominal budget')).toHaveValue('10000');
-    await dialog.getByLabel('Nominal budget').fill('5jt');
+    await dialog.getByLabel('Nominal budget').fill('50jt'); // well above a month of demo spending, any day
     await dialog.getByRole('button', { name: 'Simpan' }).click();
     await expect(dialog).toBeHidden();
     await expect(
@@ -115,7 +115,7 @@ test('the owner plans, changes, copies and deletes budgets', async ({
              JOIN categories c ON c.id = b.category_id WHERE c.name = ?`,
             ['Belanja Harian'],
         ),
-    ).toEqual({ total: 1, amount: 5000000 });
+    ).toEqual({ total: 1, amount: 50000000 });
 
     // Negative: an amount of zero is refused, nothing changes (BR-A02).
     await page
@@ -125,7 +125,7 @@ test('the owner plans, changes, copies and deletes budgets', async ({
     await dialog.getByRole('button', { name: 'Simpan' }).click();
     await expect(dialog.getByText(/minimal 1/)).toBeVisible();
     await dialog.getByRole('button', { name: 'Batal' }).click();
-    expect(storedBudget('Belanja Harian')?.amount).toBe(5000000);
+    expect(storedBudget('Belanja Harian')?.amount).toBe(50000000);
 
     // The dashboard reads the same budget.
     await page.goto('/app/');

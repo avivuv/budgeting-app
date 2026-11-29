@@ -3,7 +3,6 @@ import type { DefineComponent } from 'vue';
 import { initializeTheme } from '@/composables/useAppearance';
 import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
-import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
 import { registerServiceWorker } from '@/lib/pwa';
 
@@ -36,8 +35,6 @@ void createInertiaApp({
                 name.startsWith('onboarding/') ||
                 name === 'family/AcceptInvitation':
                 return AuthLayout;
-            case name.startsWith('settings/'):
-                return [AppLayout, SettingsLayout];
             default:
                 return AppLayout;
         }

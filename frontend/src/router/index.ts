@@ -11,6 +11,7 @@ import { notificationRoutes } from '@/modules/notifications';
 import { onboardingRoutes } from '@/modules/onboarding';
 import { receiptRoutes } from '@/modules/receipts';
 import { savingRoutes } from '@/modules/savings';
+import { settingsRoutes } from '@/modules/settings';
 import { transactionRoutes } from '@/modules/transactions';
 import { walletRoutes } from '@/modules/wallets';
 import { decide } from './guards';
@@ -39,6 +40,7 @@ const routes: RouteRecordRaw[] = [
     ...receiptRoutes,
     ...familyRoutes,
     ...notificationRoutes,
+    ...settingsRoutes,
     {
         path: '/:pathMatch(.*)*',
         name: 'not-found',

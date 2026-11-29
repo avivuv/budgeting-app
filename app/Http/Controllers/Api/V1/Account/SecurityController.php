@@ -7,12 +7,13 @@ namespace App\Http\Controllers\Api\V1\Account;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\Account\ConfirmPasswordRequest;
 use App\Http\Requests\Api\V1\Account\TwoFactorCodeRequest;
+use App\Http\Resources\PasskeyResource;
 use App\Models\User;
 use App\Services\User\AccountService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
-use Laravel\Passkeys\Passkey;
 
 /**
  * Two-factor authentication and passkeys of the signed-in user
@@ -28,7 +29,15 @@ class SecurityController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        return response()->json(['data' => $this->account->startTwoFactor($user)]);
+        $setup = $this->account->startTwoFactor($user);
+
+        return response()->json(['data' => [
+            'qr_code_svg' => $setup['qr_code_svg'],
+            /** Secret to type into the authenticator app when the QR cannot be scanned. */
+            'setup_key' => (string) $setup['setup_key'],
+            /** @var list<string> */
+            'recovery_codes' => $setup['recovery_codes'],
+        ]]);
     }
 
     public function confirmTwoFactor(TwoFactorCodeRequest $request): JsonResponse
@@ -54,21 +63,18 @@ class SecurityController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        return response()->json(['data' => $this->account->regenerateRecoveryCodes($user)]);
+        return response()->json([
+            /** @var list<string> */
+            'data' => $this->account->regenerateRecoveryCodes($user),
+        ]);
     }
 
-    public function passkeys(Request $request): JsonResponse
+    public function passkeys(Request $request): AnonymousResourceCollection
     {
         /** @var User $user */
         $user = $request->user();
 
-        return response()->json(['data' => $this->account->passkeys($user)->map(fn (Passkey $passkey): array => [
-            'id' => $passkey->id,
-            'name' => $passkey->name,
-            'authenticator' => $passkey->authenticator,
-            'created_at' => $passkey->created_at?->toIso8601String(),
-            'last_used_at' => $passkey->last_used_at?->toIso8601String(),
-        ])->values()]);
+        return PasskeyResource::collection($this->account->passkeys($user));
     }
 
     public function destroyPasskey(ConfirmPasswordRequest $request, int $id): Response

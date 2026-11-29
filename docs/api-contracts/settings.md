@@ -90,3 +90,9 @@ Body `{ "name": "Spreadsheet", "can_write": false }`. **Response `201`** — `{ 
 - Semua endpoint baru (sebelumnya hanya halaman web pengaturan).
 - Hapus akun kini menolak Owner yang keluarganya masih punya anggota (berlaku juga di web).
 - Ganti email lewat API mengirim link verifikasi ke email baru.
+
+## Penyesuaian M4 (30 Nov 2026)
+
+- `GET /me/tokens` dan `GET /me/passkeys` kini lewat `ApiTokenResource` / `PasskeyResource`, sehingga bertipe di OpenAPI; isi JSON tidak berubah. Payload `POST /me/two-factor` dan kode cadangan juga bertipe (`setup_key: string`, `recovery_codes: string[]`).
+- Halaman web lama `/settings/profile`, `/settings/security`, `/settings/api-tokens` dihapus; web memakai `/app/settings/*` (SPA) di atas endpoint ini. Tautan lama `/settings/*` mengalihkan ke SPA, dan `/.well-known/passkey-endpoints` menunjuk `/app/settings/security`.
+- Passkey baru dari SPA: `POST /user/confirm-password` (Fortify, sesi) lalu `GET /user/passkeys/options` → `POST /user/passkeys` lewat klien `@laravel/passkeys` — tetap di luar `/api/v1` karena tantangan WebAuthn disimpan di sesi.
