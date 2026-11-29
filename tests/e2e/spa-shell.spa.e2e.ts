@@ -100,11 +100,15 @@ test('the owner creates a second family, switches back and forth', async ({
     // Back to the demo family: its numbers again (X-Family-Id follows).
     await page.getByTestId('family-switcher').click();
     await page.getByRole('menuitem', { name: 'Keluarga Demo' }).click();
+    // The local server answers one request at a time (Windows): the switch
+    // can wait behind the new family's dashboard widgets.
     await expect(page.getByTestId('family-switcher')).toContainText(
         'Keluarga Demo',
+        { timeout: 20_000 },
     );
     await expect(page.getByTestId('summary-amount').first()).toHaveText(
         demoBalance ?? '',
+        { timeout: 20_000 },
     );
 });
 

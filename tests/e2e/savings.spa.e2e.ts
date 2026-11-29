@@ -1,14 +1,18 @@
 import { dbOne } from './support/db';
 import { expect, test } from './support/fixtures';
 import { settled } from './support/settle';
+import { signIn } from './support/sign-in';
 
 /*
  * Savings goals in the SPA (docs/test-cases/savings.md): create a goal,
- * deposit, the progress, a refused withdrawal, and the (still old)
- * dashboard showing it.
+ * deposit, the progress, a refused withdrawal, and the dashboard showing it.
  */
+test.use({
+    allowedConsoleErrors: { patterns: [/status of 401/, /status of 422/] },
+});
 
 test('create a goal, put money in and see the progress', async ({ page }) => {
+    await signIn(page);
     await page.goto('/app/savings');
 
     await page.getByRole('button', { name: 'Tujuan baru' }).click();
@@ -65,7 +69,7 @@ test('create a goal, put money in and see the progress', async ({ page }) => {
         .getByRole('button', { name: 'Batal' })
         .click();
 
-    await page.goto('/dashboard');
+    await page.goto('/app/');
     await settled(page);
     await expect(
         page.getByRole('progressbar', { name: 'Tujuan Liburan E2E' }),

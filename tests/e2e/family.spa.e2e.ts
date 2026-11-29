@@ -1,5 +1,6 @@
 import { dbOne } from './support/db';
 import { expect, test } from './support/fixtures';
+import { signIn } from './support/sign-in';
 
 /*
  * Family members in the SPA (docs/test-cases/family.md): the owner sees the
@@ -10,9 +11,15 @@ import { expect, test } from './support/fixtures';
 
 const EMAIL = 'tamu-e2e@budgeting.test';
 
+// 401: first GET /me before signing in; 404: the revoked/unknown invitation.
+test.use({
+    allowedConsoleErrors: { patterns: [/status of 401/, /status of 404/] },
+});
+
 test('invite with a role, open the link as someone else, then revoke', async ({
     page,
 }) => {
+    await signIn(page);
     await page.goto('/app/members');
 
     await expect(page.getByTestId('member-row').first()).toBeVisible();
@@ -61,10 +68,11 @@ test('invite with a role, open the link as someone else, then revoke', async ({
     await expect(page.getByText('Undangan tidak ditemukan.')).toBeVisible();
 });
 
-test('old member and invitation addresses open the SPA', async ({ page }) => {
-    await page.goto('/members');
-    await expect(page).toHaveURL(/\/app\/members$/);
-    await expect(
-        page.getByRole('heading', { name: 'Anggota keluarga' }),
-    ).toBeVisible();
+test('an invitation link from an email sent before the move opens the SPA', async ({
+    page,
+}) => {
+    await signIn(page);
+    await page.goto('/invitations/sudah-tidak-ada');
+    await expect(page).toHaveURL(/\/app\/invitations\/sudah-tidak-ada$/);
+    await expect(page.getByText('Undangan tidak ditemukan.')).toBeVisible();
 });

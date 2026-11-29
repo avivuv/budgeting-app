@@ -28,6 +28,10 @@ export const e2eEnv: Record<string, string> = {
     API_REQUESTS_PER_MINUTE: '1000',
     // The SPA is served by the E2E server itself (not the .env domains).
     SANCTUM_STATEFUL_DOMAINS: `127.0.0.1:${E2E_PORT}`,
+    // On Windows "artisan serve" answers one request at a time; with Xdebug
+    // loaded each takes ~0.6s and the ten dashboard widgets miss the 5s
+    // assertions. The E2E server never needs a debugger.
+    XDEBUG_MODE: 'off',
 };
 
 export const DEMO = {

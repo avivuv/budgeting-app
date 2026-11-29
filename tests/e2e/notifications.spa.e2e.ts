@@ -1,8 +1,7 @@
-import type { Page } from '@playwright/test';
 import { dbOne } from './support/db';
 import { DEMO } from './support/env';
-import { settled } from './support/settle';
 import { expect, test } from './support/fixtures';
+import { signIn } from './support/sign-in';
 
 /*
  * Notifications in the SPA (M4, docs/test-cases/notifications.md): a budget
@@ -16,19 +15,6 @@ test.use({
 });
 
 const CATEGORY = 'Makanan & Minuman';
-
-async function signIn(
-    page: Page,
-    account: { email: string; password: string },
-): Promise<void> {
-    await page.context().clearCookies();
-    await page.goto('/app/login');
-    await page.getByLabel('Email').fill(account.email);
-    await page.getByLabel('Password', { exact: true }).fill(account.password);
-    await page.getByRole('button', { name: 'Masuk' }).click();
-    await expect(page).toHaveURL(/\/app\/$/);
-    await settled(page);
-}
 
 function unreadOf(email: string): number {
     return Number(

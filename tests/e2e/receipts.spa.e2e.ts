@@ -1,5 +1,6 @@
 import { dbOne, dbSelect } from './support/db';
 import { expect, test } from './support/fixtures';
+import { signIn } from './support/sign-in';
 
 // 1×1 PNG; the fake parser "reads" a minimarket receipt from any image.
 const PNG = Buffer.from(
@@ -7,16 +8,16 @@ const PNG = Buffer.from(
     'base64',
 );
 
-// Confirming lands on the SPA: its first GET /me answers 401 by design, and
-// Inertia::location answers an Inertia visit with 409 + the new location.
+// The first GET /me before signing in answers 401 by design.
 test.use({
-    allowedConsoleErrors: { patterns: [/status of 401/, /status of 409/] },
+    allowedConsoleErrors: { patterns: [/status of 401/] },
 });
 
 test('scan a receipt, correct it and split it per item category', async ({
     page,
     browser,
 }) => {
+    await signIn(page);
     await page.goto('/app/receipts');
 
     await page.getByLabel('Pilih file struk').setInputFiles({
