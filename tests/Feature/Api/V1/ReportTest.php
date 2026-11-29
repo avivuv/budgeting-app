@@ -4,6 +4,7 @@ use App\Enums\FamilyRole;
 use App\Exports\ArraySheet;
 use App\Exports\ReportWorkbook;
 use App\Models\Budget;
+use App\Models\SavingGoal;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Models\Wallet;
@@ -136,6 +137,32 @@ describe('positive', function () {
         expect($this->getJson('/api/v1/dashboard/insights')->assertOk()->json('data'))
             ->toBeArray()->not->toBeEmpty()
             ->toContain('Budget terlampaui: Makanan & Minuman.');
+    });
+
+    it('[REP-14] serves saving goals on the dashboard with their progress [BR-K01] [BR-K03]', function () {
+        // GIVEN an emergency fund of 30jt with 7,5jt saved
+        SavingGoal::factory()->create([
+            'family_id' => $this->golden->family->id,
+            'name' => 'Dana Darurat',
+            'target_amount' => 30_000_000,
+            'saved_amount' => 7_500_000,
+        ]);
+        reportAs($this->golden->ibu);
+
+        // WHEN Ibu opens the goals widget
+        $response = $this->getJson('/api/v1/dashboard/goals');
+
+        // THEN the goal shows its progress as the savings page computes it
+        $response->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.name', 'Dana Darurat')
+            ->assertJsonPath('data.0.target_amount', 30_000_000)
+            ->assertJsonPath('data.0.target_formatted', 'Rp 30.000.000')
+            ->assertJsonPath('data.0.progress', 7_500_000)
+            ->assertJsonPath('data.0.remaining', 22_500_000)
+            ->assertJsonPath('data.0.percentage', 25)
+            ->assertJsonPath('data.0.achieved', false)
+            ->assertJsonPath('meta.period.key', '2026-10');
     });
 
     it('[REP-07] reports the October cash flow from opening to closing balance [INV-02] [BR-C01]', function () {

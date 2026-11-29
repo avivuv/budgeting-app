@@ -10,7 +10,15 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\Report\DashboardRequest;
 use App\Http\Requests\Api\V1\Report\ReportRequest;
 use App\Http\Resources\BudgetResource;
+use App\Http\Resources\CashflowPointResource;
+use App\Http\Resources\CategorySliceResource;
+use App\Http\Resources\DashboardSummaryResource;
+use App\Http\Resources\MemberTotalResource;
+use App\Http\Resources\PeriodResource;
+use App\Http\Resources\SavingGoalItemResource;
 use App\Http\Resources\TransactionResource;
+use App\Http\Resources\TrendPointResource;
+use App\Http\Resources\WalletBalanceResource;
 use App\Http\Responses\SnakeCase;
 use App\Models\Transaction;
 use App\Services\Budget\BudgetService;
@@ -19,6 +27,7 @@ use App\Services\Report\ExportService;
 use App\Services\Report\ReportService;
 use App\Services\Savings\SavingGoalService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -42,35 +51,38 @@ class ReportController extends Controller
 
         $period = $this->dashboard->startedPeriod($request->period());
 
-        return response()->json(['data' => SnakeCase::keys([
-            'period' => $this->dashboard->periodData($period),
-            'summary' => $this->dashboard->summary($period, $request->scope()),
-        ])]);
+        return response()->json(['data' => [
+            'period' => new PeriodResource($this->dashboard->periodData($period)),
+            'summary' => new DashboardSummaryResource($this->dashboard->summary($period, $request->scope())),
+        ]]);
     }
 
-    public function widget(DashboardRequest $request, DashboardWidget $widget): JsonResponse
+    /**
+     * One dashboard widget. Each one is a typed resource so clients get its
+     * shape from the OpenAPI document (M4).
+     */
+    public function widget(DashboardRequest $request, DashboardWidget $widget): JsonResource
     {
         Gate::authorize('viewAny', Transaction::class);
 
         $period = $this->dashboard->startedPeriod($request->period());
         $scope = $request->scope();
 
-        $data = match ($widget) {
-            DashboardWidget::Cashflow => SnakeCase::keys($this->dashboard->cashflow($period, $scope)),
-            DashboardWidget::Categories => SnakeCase::keys($this->dashboard->categories($period, $scope)),
-            DashboardWidget::Trend => SnakeCase::keys($this->dashboard->trend($period, $scope)),
-            DashboardWidget::Members => SnakeCase::keys($this->dashboard->members($period, $scope)),
-            DashboardWidget::Wallets => SnakeCase::keys($this->dashboard->walletBalances($period, $scope)),
+        $resource = match ($widget) {
+            DashboardWidget::Cashflow => CashflowPointResource::collection($this->dashboard->cashflow($period, $scope)),
+            DashboardWidget::Categories => CategorySliceResource::collection($this->dashboard->categories($period, $scope)),
+            DashboardWidget::Trend => TrendPointResource::collection($this->dashboard->trend($period, $scope)),
+            DashboardWidget::Members => MemberTotalResource::collection($this->dashboard->members($period, $scope)),
+            DashboardWidget::Wallets => WalletBalanceResource::collection($this->dashboard->walletBalances($period, $scope)),
             // Budgets are family-wide: the wallet/member filter does not apply.
-            DashboardWidget::Budgets => BudgetResource::collection($this->budgets->overview($period))->resolve($request),
-            DashboardWidget::Goals => SnakeCase::keys($this->goals->overview()),
-            DashboardWidget::Recent => TransactionResource::collection($this->dashboard->recent($period, $scope))->resolve($request),
-            DashboardWidget::Insights => $this->dashboard->insights($period, $scope),
+            DashboardWidget::Budgets => BudgetResource::collection($this->budgets->overview($period)),
+            DashboardWidget::Goals => SavingGoalItemResource::collection($this->goals->overview()),
+            DashboardWidget::Recent => TransactionResource::collection($this->dashboard->recent($period, $scope)),
+            DashboardWidget::Insights => new JsonResource($this->dashboard->insights($period, $scope)),
         };
 
-        return response()->json([
-            'data' => $data,
-            'meta' => ['period' => SnakeCase::keys($this->dashboard->periodData($period))],
+        return $resource->additional([
+            'meta' => ['period' => new PeriodResource($this->dashboard->periodData($period))],
         ]);
     }
 

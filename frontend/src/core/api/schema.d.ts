@@ -558,6 +558,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /**
+         * One dashboard widget. Each one is a typed resource so clients get its
+         *     shape from the OpenAPI document (M4)
+         */
         get: operations["v1.dashboard.widget"];
         put?: never;
         post?: never;
@@ -1026,6 +1030,14 @@ export interface components {
             ids: number[];
             category_id?: number | null;
         };
+        /** CashflowPointResource */
+        CashflowPointResource: {
+            key: string;
+            label: string;
+            income: number;
+            expense: number;
+            net: number;
+        };
         /**
          * CategoryRequest
          * @description Create or update a category (docs/api-contracts/categories.md).
@@ -1050,6 +1062,16 @@ export interface components {
             keywords: string[];
             is_archived: boolean;
             children?: components["schemas"]["CategoryResource"][];
+        };
+        /** CategorySliceResource */
+        CategorySliceResource: {
+            category_id: number;
+            name: string;
+            color: string | null;
+            icon: string | null;
+            amount: number;
+            formatted: string;
+            percentage: number | null;
         };
         /**
          * CategoryType
@@ -1076,6 +1098,13 @@ export interface components {
             /** @enum {string} */
             direction: "deposit" | "withdraw";
             amount: number;
+        };
+        /** DashboardSummaryResource */
+        DashboardSummaryResource: {
+            balance: components["schemas"]["StatResource"];
+            income: components["schemas"]["StatResource"];
+            expense: components["schemas"]["StatResource"];
+            net: components["schemas"]["StatResource"];
         };
         /**
          * DashboardWidget
@@ -1126,6 +1155,8 @@ export interface components {
             expires_at: string;
             is_expired: boolean;
         };
+        /** JsonResource */
+        JsonResource: string;
         /**
          * LoginRequest
          * @description Session login for the web SPA. See docs/api-contracts/auth.md.
@@ -1181,6 +1212,15 @@ export interface components {
         MemberRoleRequest: {
             role: components["schemas"]["FamilyRole"];
         };
+        /** MemberTotalResource */
+        MemberTotalResource: {
+            user_id: number | null;
+            name: string;
+            amount: number;
+            formatted: string;
+            count: number;
+            percentage: number | null;
+        };
         /**
          * MergeCategoryRequest
          * @description Merge a category into another one (docs/api-contracts/categories.md, BR-E03).
@@ -1211,6 +1251,17 @@ export interface components {
             current_password: string;
             password: string;
             password_confirmation: string;
+        };
+        /** PeriodResource */
+        PeriodResource: {
+            key: string;
+            label: string;
+            range: string;
+            start: string;
+            end: string;
+            previous_key: string;
+            next_key: string | null;
+            is_current: boolean;
         };
         /**
          * ProfileRequest
@@ -1305,6 +1356,27 @@ export interface components {
             password: string;
             password_confirmation: string;
         };
+        /** SavingGoalItemResource */
+        SavingGoalItemResource: {
+            id: number;
+            name: string;
+            icon: string | null;
+            color: string | null;
+            target_amount: number;
+            target_formatted: string;
+            progress: number;
+            progress_formatted: string;
+            remaining: number;
+            remaining_formatted: string;
+            percentage: number | null;
+            achieved: boolean;
+            wallet_id: number | null;
+            wallet_name: string | null;
+            deadline: string | null;
+            deadline_formatted: string | null;
+            monthly_needed: number | null;
+            monthly_needed_formatted: string | null;
+        };
         /** SavingGoalRequest */
         SavingGoalRequest: {
             name: string;
@@ -1314,6 +1386,13 @@ export interface components {
             deadline?: string | null;
             icon?: string | null;
             color?: string | null;
+        };
+        /** StatResource */
+        StatResource: {
+            amount: number;
+            formatted: string;
+            previous: number;
+            change: number | null;
         };
         /**
          * TokenRequest
@@ -1386,6 +1465,13 @@ export interface components {
          * @enum {string}
          */
         TransactionType: "income" | "expense" | "transfer";
+        /** TrendPointResource */
+        TrendPointResource: {
+            date: string;
+            label: string;
+            cumulative: number | null;
+            pace: number;
+        };
         /**
          * TwoFactorChallengeRequest
          * @description Second login step: a code from the authenticator app or a recovery code. See docs/api-contracts/auth.md.
@@ -1411,6 +1497,20 @@ export interface components {
              * @description Maximum file size: 10240 kilobytes.
              */
             file: string;
+        };
+        /** WalletBalanceResource */
+        WalletBalanceResource: {
+            id: number;
+            name: string;
+            /** @enum {string} */
+            type: "cash" | "bank" | "ewallet" | "credit_card" | "other";
+            type_label: string;
+            initial_balance: number;
+            balance: number;
+            balance_formatted: string;
+            color: string | null;
+            icon: string | null;
+            is_archived: boolean;
         };
         /**
          * WalletRequest
@@ -2835,7 +2935,10 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: string;
+                        data: {
+                            period: components["schemas"]["PeriodResource"];
+                            summary: components["schemas"]["DashboardSummaryResource"];
+                        };
                     };
                 };
             };
@@ -2860,15 +2963,74 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /**
+             * @description Array of `CashflowPointResource`
+             *
+             *     Array of `CategorySliceResource`
+             *
+             *     Array of `TrendPointResource`
+             *
+             *     Array of `MemberTotalResource`
+             *
+             *     Array of `WalletBalanceResource`
+             *
+             *     Array of `BudgetResource`
+             *
+             *     Array of `SavingGoalItemResource`
+             *
+             *     Array of `TransactionResource`
+             *
+             *     `JsonResource`
+             */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        data: string | unknown[];
+                        data: components["schemas"]["CashflowPointResource"][];
                         meta: {
-                            period: string;
+                            period: components["schemas"]["PeriodResource"];
+                        };
+                    } | {
+                        data: components["schemas"]["CategorySliceResource"][];
+                        meta: {
+                            period: components["schemas"]["PeriodResource"];
+                        };
+                    } | {
+                        data: components["schemas"]["TrendPointResource"][];
+                        meta: {
+                            period: components["schemas"]["PeriodResource"];
+                        };
+                    } | {
+                        data: components["schemas"]["MemberTotalResource"][];
+                        meta: {
+                            period: components["schemas"]["PeriodResource"];
+                        };
+                    } | {
+                        data: components["schemas"]["WalletBalanceResource"][];
+                        meta: {
+                            period: components["schemas"]["PeriodResource"];
+                        };
+                    } | {
+                        data: components["schemas"]["BudgetResource"][];
+                        meta: {
+                            period: components["schemas"]["PeriodResource"];
+                        };
+                    } | {
+                        data: components["schemas"]["SavingGoalItemResource"][];
+                        meta: {
+                            period: components["schemas"]["PeriodResource"];
+                        };
+                    } | {
+                        data: components["schemas"]["TransactionResource"][];
+                        meta: {
+                            period: components["schemas"]["PeriodResource"];
+                        };
+                    } | {
+                        data: components["schemas"]["JsonResource"];
+                        meta: {
+                            period: components["schemas"]["PeriodResource"];
                         };
                     };
                 };

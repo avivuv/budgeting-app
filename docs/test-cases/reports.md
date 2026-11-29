@@ -23,6 +23,7 @@ Data awal = keluarga golden, Oktober 2026: pemasukan 8.000.000, pengeluaran 2.28
 | REP-11 | Unduh laporan kategori Excel                                       | file `laporan-kategori-2026-10-01_2026-10-31.xlsx`; sheet Ringkasan/Kategori/Transaksi/Budget; angka sama dengan laporan; 7 transaksi                                                          |
 | REP-12 | Unduh laporan dompet PDF                                           | `application/pdf`, nama `laporan-dompet-2026-10-01_2026-10-31.pdf`                                                                                                                             |
 | REP-13 | Viewer membuka laporan & mengunduh                                 | 200 (baca saja)                                                                                                                                                                                |
+| REP-14 | Widget tujuan tabungan: Dana Darurat 30jt, terkumpul 7,5jt         | 1 tujuan: progres 7.500.000, sisa 22.500.000, 25%, belum tercapai (BR-K01, BR-K03)                                                                                                             |
 
 ## Negatif
 

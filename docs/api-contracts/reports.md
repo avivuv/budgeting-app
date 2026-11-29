@@ -121,6 +121,12 @@ Param sama dengan laporan + `format` = `xlsx` (default) / `pdf`. **Response `200
 
 Error sama dengan laporan, ditambah `422 format`. Klien SPA mengunduh lewat sesi (cookie), Android lewat `Authorization: Bearer` lalu menyimpan file.
 
+## Riwayat penyesuaian (M4 — Dashboard di SPA, 29 Nov 2026)
+
+- ✅ `GET /summary` dan `GET /dashboard/{widget}` kini bertipe di OpenAPI: `PeriodResource`, `DashboardSummaryResource`/`StatResource`, dan per widget `CashflowPointResource`, `CategorySliceResource`, `TrendPointResource`, `MemberTotalResource`, `WalletBalanceResource`, `BudgetResource`, `SavingGoalItemResource`, `TransactionResource` (sebelumnya `string`). Bentuk JSON tidak berubah.
+- ✅ Widget `goals` diuji dengan isi (REP-14).
+- ⬜ `GET /reports/{report}` masih `SnakeCase` tanpa tipe — diberi tipe saat halaman Laporan dipindah.
+
 ## Penyesuaian dari implementasi lama (M2 — Laporan, 4 Nov 2026)
 
 - Semua key response **snake_case** (sebelumnya camelCase dari DTO: `rangeLabel`, `peakMonth`, `transferIn`, …).
