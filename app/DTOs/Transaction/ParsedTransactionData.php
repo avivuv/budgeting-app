@@ -8,13 +8,11 @@ use App\Enums\TransactionType;
 use App\Support\Money\MoneyFormatter;
 use App\Support\Parsing\ParsedLine;
 use Spatie\LaravelData\Data;
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * Preview of a transaction read from free text; nothing is saved yet.
  * Fields that could not be recognised are null and listed in $missing.
  */
-#[TypeScript]
 class ParsedTransactionData extends Data
 {
     /**

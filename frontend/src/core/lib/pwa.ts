@@ -1,7 +1,7 @@
 import { APP_BASE } from './paths';
 
 /*
- * Registers the SPA service worker (served as /app/sw.js, scope /app/) in production
+ * Registers the SPA service worker (served as /sw.js, scope /) in production
  * builds: installable app and an offline page. Data is never cached (docs/15 §13).
  */
 export function registerServiceWorker(): void {

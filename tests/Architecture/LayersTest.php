@@ -72,3 +72,12 @@ arch('our own layers use strict types')
 arch('no debugging leftovers')
     ->expect(['dd', 'dump', 'ray', 'var_dump', 'die'])
     ->not->toBeUsed();
+
+arch('the backend renders no pages: API JSON only, pages are the web SPA (docs/18 M5)')
+    ->expect('App')
+    ->not->toUse(['Inertia', 'Laravel\Wayfinder', 'Spatie\TypeScriptTransformer']);
+
+arch('API controllers live under Api/V1; the only web controller serves the SPA shell')
+    ->expect('App\Http\Controllers\Web')
+    ->classes()
+    ->toHaveSuffix('SpaController');

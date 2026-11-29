@@ -2,7 +2,7 @@
 
 **Form**: Profil (nama, email, tampilan, hapus akun) · Keamanan (ganti password, pasang/matikan 2FA dengan QR + kode, kode cadangan, daftar & hapus passkey) · Token API (buat dengan nama + izin tulis, cabut).
 **Logika**: email baru harus diverifikasi ulang · aksi sensitif meminta password · 2FA aktif setelah kode dikonfirmasi, lalu dipakai saat login · token baru hanya terlihat sekali; token dicabut langsung tidak berlaku · Owner dengan anggota lain tidak bisa menghapus akun (BR-I01); transaksi user yang dihapus tetap (BR-I04).
-**Kontrak**: [api-contracts/settings.md](../api-contracts/settings.md) · Test: `tests/Feature/Api/V1/SettingsTest.php` · E2E SPA: `tests/e2e/settings.spa.e2e.ts` (SET-01, SET-03/04 dengan kode TOTP, SET-06, SET-22, SET-25 lewat halaman)
+**Kontrak**: [api-contracts/settings.md](../api-contracts/settings.md) · Test: `tests/Feature/Api/V1/SettingsTest.php` · E2E SPA: `tests/e2e/settings.e2e.ts` (SET-01, SET-03/04 dengan kode TOTP, SET-06, SET-22, SET-25 lewat halaman)
 
 Data awal = keluarga golden: Ayah owner, Ibu member; password semua `password`.
 

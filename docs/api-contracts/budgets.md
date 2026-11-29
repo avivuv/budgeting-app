@@ -134,7 +134,7 @@ Error: `422 period` (format / BR-F08), `403` seperti PUT.
 ## Riwayat penyesuaian (M4 — halaman SPA, 29 Nov 2026)
 
 - ✅ `GET`/`PUT`/`POST copy` mengembalikan `data: BudgetResource[]` bertipe di OpenAPI (sebelumnya `unknown[]`); `meta.totals.amount`/`spent` bertipe integer. Bentuk JSON tidak berubah.
-- ✅ Notifikasi budget (`url`, tombol email) tetap `/budgets?period=YYYY-MM` (path final); route web itu kini mengalihkan ke halaman SPA `/app/budgets` sampai SPA pindah ke `/` di M5 (BUD-13).
+- ✅ Notifikasi budget (`url`, tombol email) memakai `/budgets?period=YYYY-MM`, yaitu halaman Budget SPA (BUD-13).
 
 ## Penyesuaian dari implementasi lama (M2 — Budget, 4 Nov 2026)
 

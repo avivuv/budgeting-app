@@ -267,10 +267,9 @@ describe('positive', function () {
             fn (BudgetThresholdNotification $alert): bool => $alert->toArray($this->golden->ibu)['url'] === '/budgets?period=2026-10',
         );
 
-        // AND that link opens the SPA page (until the SPA moves to /, M5)
-        $this->actingAs($this->golden->ibu)
-            ->get('/budgets?period=2026-10')
-            ->assertRedirect('/app/budgets?period=2026-10');
+        // AND that link opens the SPA budget page
+        $response = $this->actingAs($this->golden->ibu)->get('/budgets?period=2026-10')->assertOk();
+        expect($response->headers->get('content-type'))->toContain('text/html');
     });
 });
 

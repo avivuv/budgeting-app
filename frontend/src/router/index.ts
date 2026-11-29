@@ -43,6 +43,8 @@ const routes: RouteRecordRaw[] = [
     ...notificationRoutes,
     ...settingsRoutes,
     ...reportRoutes,
+    // Home of the old server-rendered pages: bookmarks and installed apps.
+    { path: '/dashboard', redirect: '/' },
     {
         path: '/:pathMatch(.*)*',
         name: 'not-found',

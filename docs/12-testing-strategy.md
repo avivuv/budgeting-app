@@ -97,15 +97,15 @@ Test kunci untuk menjamin **semua angka sinkron**.
 | INV-12 | Pembayaran tagihan kartu kredit (transfer) tidak menambah pengeluaran; belanja kartu kredit terhitung satu kali (BR-C06).                                                            |
 | INV-13 | Setiap perubahan transaksi menghasilkan tepat satu entri activity log dengan nilai lama & baru yang benar (BR-B14).                                                                  |
 
-### 2.5 E2E Test (`frontend/tests/e2e`, Playwright)
+### 2.5 E2E Test (`tests/e2e`, Playwright)
 
 SPA sungguhan di browser (desktop 1366px & HP Pixel 7) → REST API Laravel → MySQL `budgeting_app_e2e` / `budgeting_app_log_e2e`, yang dibuat ulang & di-seed `DemoSeeder` setiap kali dijalankan.
 
 - Alur: login, dashboard + semua widget, pemilih periode, drill-down kategori, input cepat → simpan, filter & urut, aksi massal, budget + notifikasi, bottom nav, infinite scroll, filter sheet.
-- Hasil dicek di tampilan **dan langsung di database** (`frontend/tests/e2e/support/db.ts`, read-only): nominal integer, `source`, pencatat, tag, soft delete, flag alert budget, notifikasi.
+- Hasil dicek di tampilan **dan langsung di database** (`tests/e2e/support/db.ts`, read-only): nominal integer, `source`, pencatat, tag, soft delete, flag alert budget, notifikasi.
 - Setiap test otomatis gagal bila ada error JavaScript / console (`support/fixtures.ts`). Pesan yang memang diharapkan (mis. 401 pertama dari `GET /me` sebelum login, atau 422 BR-C05 yang diuji) diizinkan per spec lewat `test.use({ allowedConsoleErrors: { patterns: [...] } })`.
 - Login dibatasi 5 percobaan/menit per email+IP (AUTH-23). Karena beberapa spec SPA masuk sebagai akun yang sama, environment E2E menaikkan batasnya lewat `LOGIN_ATTEMPTS_PER_MINUTE` (lihat `tests/e2e/support/env.ts`); batas sebenarnya tetap diuji AUTH-23. Hal yang sama untuk batas API 60 request/menit (`API_REQUESTS_PER_MINUTE`, diuji ERR-07).
-- Menjalankan: build SPA lalu `pnpm run test:e2e` di `frontend/` (PHP 8.4 dari `$PHP` atau `php` di PATH; lokal memakai Chrome terpasang, CI memakai Chromium). Job `e2e` terpisah di CI.
+- Menjalankan: `pnpm run build` (SPA) lalu `pnpm run test:e2e` di root (PHP 8.4 dari `$PHP` atau `php` di PATH; lokal memakai Chrome terpasang, CI memakai Chromium). Job `e2e` terpisah di CI.
 
 ## 3. Golden Dataset
 
@@ -191,7 +191,7 @@ tests/
 │ └── golden_expected.php
 └── Concerns/ # WithFamily, ActsAsTelegram
 frontend/src/**/**tests**/ # Vitest
-frontend/tests/e2e/ # Playwright
+tests/e2e/ # Playwright
 
 ```
 
@@ -202,7 +202,7 @@ frontend/tests/e2e/ # Playwright
 | Coverage | ≥ 90% `app/Services`, `app/Support`, `app/Telegram/Parsers`; ≥ 80% total |
 | Business rules | 100% BR punya test |
 | Invariants | INV-01 … INV-13 lulus |
-| Sebelum commit | `php artisan test --parallel`, Pint, Larastan, `pnpm run check`, `pnpm run types:check` |
+| Sebelum commit | `php artisan test --parallel`, Pint, Larastan; root `pnpm run check` + `pnpm run types:check` (spec E2E, config, docs); `frontend/`: `pnpm run check` + `pnpm run types:check` + `pnpm run test` |
 | CI | GitHub Actions menjalankan semua gate di atas pada setiap push & PR (`.github/workflows/tests.yml`, service MySQL + Redis) |
 
 ## 8. Definition of Done per Fitur

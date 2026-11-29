@@ -93,8 +93,8 @@ TELEGRAM_MODE=polling
 ## 5. Menjalankan Harian
 
 ```bash
-composer run dev        # server + queue + Vite halaman lama + Vite SPA (frontend/, http://localhost:5173/app/)
-pnpm --dir frontend build   # build SPA → public/spa, dibuka di http://budgeting-app.test/app/
+composer run dev        # server + queue + Vite SPA (frontend/, http://localhost:5173/ — proxy /api & /sanctum ke budgeting-app.test)
+pnpm run build          # build SPA (= pnpm --dir frontend build) → public/spa, dibuka di http://budgeting-app.test/
 pnpm --dir frontend api:types   # perbarui frontend/src/core/api/schema.d.ts dari OpenAPI (butuh PHP 8.4: env PHP=...)
 php artisan schedule:work   # scheduler (pembersihan log 30 hari, backup, recurring)
 ```

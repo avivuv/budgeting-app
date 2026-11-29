@@ -1,0 +1,19 @@
+{
+    "$schema": "https://shadcn-vue.com/schema.json",
+    "style": "new-york",
+    "tailwind": {
+        "config": "",
+        "css": "src/assets/app.css",
+        "baseColor": "neutral",
+        "cssVariables": true,
+        "prefix": ""
+    },
+    "aliases": {
+        "components": "@/core/components",
+        "composables": "@/core/composables",
+        "utils": "@/core/lib/utils",
+        "ui": "@/core/components/ui",
+        "lib": "@/core/lib"
+    },
+    "iconLibrary": "lucide"
+}

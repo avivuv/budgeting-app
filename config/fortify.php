@@ -73,7 +73,7 @@ return [
     |
     */
 
-    'home' => '/dashboard',
+    'home' => '/',
 
     /*
     |--------------------------------------------------------------------------
@@ -131,7 +131,8 @@ return [
     |
     */
 
-    'views' => true,
+    // Headless: every page (login, register, reset, 2FA, verify) is the web SPA.
+    'views' => false,
 
     /*
     |--------------------------------------------------------------------------

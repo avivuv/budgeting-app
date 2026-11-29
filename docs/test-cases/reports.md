@@ -2,7 +2,7 @@
 
 **Form**: pilih periode (dashboard) + filter dompet / anggota · pilih laporan + rentang tanggal / tahun / jenis · tombol unduh Excel / PDF.
 **Logika**: total tanpa transfer (BR-B11) & tanpa transaksi terhapus (BR-B08) · saldo = BR-C01/C02 · perubahan % vs periode lalu, "Baru" bila sebelumnya 0 (BR-A05) · periode bulanan & rentang inklusif (BR-D01…D04) · sub-kategori ikut induk (BR-E04) · angka web = API = export (INV-02…06).
-**Kontrak**: [api-contracts/reports.md](../api-contracts/reports.md) · Test: `tests/Feature/Api/V1/ReportTest.php` · E2E SPA: `tests/e2e/reports.spa.e2e.ts` (+ `DashboardServiceTest`, `ReportServiceTest` untuk perhitungan)
+**Kontrak**: [api-contracts/reports.md](../api-contracts/reports.md) · Test: `tests/Feature/Api/V1/ReportTest.php` · E2E SPA: `tests/e2e/reports.e2e.ts` (+ `DashboardServiceTest`, `ReportServiceTest` untuk perhitungan)
 
 Data awal = keluarga golden, Oktober 2026: pemasukan 8.000.000, pengeluaran 2.287.500 (Makanan 650.000 termasuk Restoran 400.000, Tagihan 1.500.000, Belanja 87.500, Transportasi 50.000), selisih 5.712.500, total saldo 16.412.500; per pencatat Ayah 1.550.000, Ibu 737.500; satu transfer 1.000.000 dan satu transaksi terhapus 99.000. Hari ini 31 Okt 2026.
 

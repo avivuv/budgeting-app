@@ -5,27 +5,31 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
- * Serves the web SPA (frontend/) for every path under /app, so deep links
- * and reloads work; the SPA router takes it from there. The build lives in
+ * Serves the web SPA (frontend/) for every page path, so deep links and
+ * reloads work; the SPA router takes it from there. The build lives in
  * public/spa (hashed assets under /spa/assets are plain files); the PWA
- * files are answered here so the service worker's scope covers /app.
- * Moves to / when the Inertia pages are gone (docs/18 §4, M5).
+ * files are answered at the root so the service worker's scope covers
+ * every page. Unknown API paths stay a JSON 404.
  */
 class SpaController extends Controller
 {
-    /** @var array<string, string> PWA files under /app => content type */
+    /** @var array<string, string> PWA files at the root => content type */
     private const array FILES = [
         'sw.js' => 'text/javascript; charset=UTF-8',
         'manifest.webmanifest' => 'application/manifest+json',
         'offline.html' => 'text/html; charset=UTF-8',
     ];
 
-    public function __invoke(?string $path = null): BinaryFileResponse
+    public function __invoke(Request $request): BinaryFileResponse
     {
-        $name = array_key_exists((string) $path, self::FILES) ? (string) $path : 'index.html';
+        abort_if($request->is('api/*', 'sanctum/*', 'spa/*'), 404);
+
+        $path = $request->path();
+        $name = array_key_exists($path, self::FILES) ? $path : 'index.html';
         $file = public_path('spa/'.$name);
 
         abort_unless(is_file($file), 404, 'Aplikasi web belum di-build. Jalankan: pnpm --dir frontend build');

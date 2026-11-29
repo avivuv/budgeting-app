@@ -11,12 +11,10 @@ use App\Support\Money\MoneyFormatter;
 use App\Support\Period\Period;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Data;
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A budget with its realisation (BR-F02..F04, BR-F06), formatted for display.
  */
-#[TypeScript]
 class BudgetItemData extends Data
 {
     public function __construct(

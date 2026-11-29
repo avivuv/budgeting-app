@@ -131,7 +131,7 @@ Error sama dengan laporan, ditambah `422 format`. Klien SPA mengunduh lewat sesi
 
 - `GET /reports/{report}` bertipe di OpenAPI: `MoneyResource`, `ReportTotalsResource`, dan per laporan `CashflowRowResource`, `CategoryRowResource`, `MemberRowResource`, `WalletMovementResource`, `BudgetResource`, `YearlyReportResource`, `RankedRowResource` (sebelumnya `string`). Key & isi tidak berubah, **kecuali** baris `budget`: kini objek `Budget` yang sama dengan `GET /budgets` (`category: { id, name, … }` bersarang, tanpa `amount_short`/`spent_short`) — sesuai kontrak, sebelumnya bentuk DTO datar.
 - Baru: `meta.tabs` dan `meta.presets` (sebelumnya hanya dikirim ke halaman web lama).
-- Halaman web lama `/reports` dihapus; web memakai `/app/reports` (SPA). `/reports` lama mengalihkan ke SPA dengan filter yang sama; `/reports/export` lama dihapus (export lewat `GET /reports/{report}/export`).
+- Halaman web lama `/reports` dihapus; web memakai `/reports` (SPA) dengan filter di URL; `/reports/export` lama dihapus (export lewat `GET /reports/{report}/export`).
 
 ## Riwayat penyesuaian (M4 — Dashboard di SPA, 29 Nov 2026)
 

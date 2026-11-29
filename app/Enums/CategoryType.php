@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-
-#[TypeScript]
 enum CategoryType: string
 {
     case Income = 'income';

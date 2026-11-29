@@ -7,9 +7,7 @@ namespace App\DTOs\Receipt;
 use App\Models\ReceiptItem;
 use App\Support\Money\MoneyFormatter;
 use Spatie\LaravelData\Data;
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-#[TypeScript]
 class ReceiptItemData extends Data
 {
     public function __construct(

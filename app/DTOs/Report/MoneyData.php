@@ -6,12 +6,10 @@ namespace App\DTOs\Report;
 
 use App\Support\Money\MoneyFormatter;
 use Spatie\LaravelData\Data;
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * An amount with its display form (BR-A06).
  */
-#[TypeScript]
 class MoneyData extends Data
 {
     public function __construct(

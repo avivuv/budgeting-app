@@ -10,13 +10,11 @@ use App\Models\Tag;
 use App\Models\Transaction;
 use App\Support\Money\MoneyFormatter;
 use Spatie\LaravelData\Data;
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A transaction as shown in lists and edit forms. Formatting happens here,
  * never in Vue (docs/15-frontend-architecture.md §1).
  */
-#[TypeScript]
 class TransactionItemData extends Data
 {
     /**

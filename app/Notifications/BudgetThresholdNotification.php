@@ -51,8 +51,8 @@ class BudgetThresholdNotification extends Notification implements ShouldQueue
     }
 
     /**
-     * The budget page of that period. Stored in the notification, so it uses
-     * the final path: /budgets forwards to the SPA until it moves to / (M5).
+     * The budget page of that period in the web SPA. Stored with the
+     * notification, so it is a path rather than a full URL.
      */
     private function path(): string
     {

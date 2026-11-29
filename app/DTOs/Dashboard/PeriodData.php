@@ -7,12 +7,10 @@ namespace App\DTOs\Dashboard;
 use App\Support\Period\Period;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Data;
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A monthly period as shown in the period picker (BR-D01, BR-D02).
  */
-#[TypeScript]
 class PeriodData extends Data
 {
     public function __construct(

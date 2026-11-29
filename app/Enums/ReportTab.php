@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-
 /**
  * The reports of docs/07 §5.
  */
-#[TypeScript]
 enum ReportTab: string
 {
     case Cashflow = 'cashflow';

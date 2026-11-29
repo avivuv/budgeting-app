@@ -8,12 +8,10 @@ use App\Models\SavingGoal;
 use App\Support\Money\MoneyFormatter;
 use App\Support\Savings\SavingGoalCalculator;
 use Spatie\LaravelData\Data;
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A savings goal with its progress (BR-K01, BR-K03, BR-K04), formatted.
  */
-#[TypeScript]
 class SavingGoalItemData extends Data
 {
     public function __construct(

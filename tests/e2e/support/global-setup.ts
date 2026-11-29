@@ -6,10 +6,6 @@ import { e2eEnv, php } from './env';
  * Fresh E2E databases with demo data before every run.
  */
 export default function globalSetup(): void {
-    if (!existsSync('public/build/manifest.json')) {
-        throw new Error('Run "pnpm run build" before the E2E tests.');
-    }
-
     if (!existsSync('public/spa/index.html')) {
         throw new Error(
             'Run "pnpm --dir frontend build" before the E2E tests.',

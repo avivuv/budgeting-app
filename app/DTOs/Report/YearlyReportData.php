@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace App\DTOs\Report;
 
 use Spatie\LaravelData\Data;
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * Twelve periods × top-level expense categories (heatmap), with totals.
  */
-#[TypeScript]
 class YearlyReportData extends Data
 {
     /**

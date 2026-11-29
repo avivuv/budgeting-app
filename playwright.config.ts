@@ -5,7 +5,7 @@ import { e2eEnv, E2E_PORT, php } from './tests/e2e/support/env';
  * End-to-end tests (docs/12-testing-strategy.md §2.5): the real app in a
  * browser, against its own database (budgeting_app_e2e) seeded by DemoSeeder.
  *
- *   pnpm run build && pnpm run test:e2e
+ *   pnpm --dir frontend build && pnpm run test:e2e
  *
  * PHP 8.4 is taken from $PHP, otherwise "php" on PATH. Locally the installed
  * Chrome is used; CI uses Playwright's Chromium.
@@ -30,40 +30,23 @@ export default defineConfig({
     },
     projects: [
         {
-            name: 'setup',
-            testMatch: /auth\.setup\.ts/,
-            use: { ...devices['Desktop Chrome'], ...chrome },
-        },
-        {
+            // Every spec signs in by itself (support/sign-in.ts).
             name: 'desktop',
-            dependencies: ['setup'],
-            testIgnore: [/\.phone\.e2e\.ts/, /\.spa\.e2e\.ts/],
-            use: {
-                ...devices['Desktop Chrome'],
-                ...chrome,
-                viewport: { width: 1366, height: 900 },
-                storageState: 'tests/e2e/.auth/owner.json',
-            },
-        },
-        {
-            name: 'phone',
-            dependencies: ['setup'],
-            testMatch: /\.phone\.e2e\.ts/,
-            use: {
-                ...devices['Pixel 7'],
-                ...chrome,
-                storageState: 'tests/e2e/.auth/owner.json',
-            },
-        },
-        {
-            // Web SPA under /app (frontend/); signs in by itself.
-            name: 'spa',
-            testMatch: /\.spa\.e2e\.ts/,
+            testIgnore: /\.phone\.e2e\.ts/,
             use: {
                 ...devices['Desktop Chrome'],
                 ...chrome,
                 viewport: { width: 1366, height: 900 },
                 // Same attribute as the components (data-test="...").
+                testIdAttribute: 'data-test',
+            },
+        },
+        {
+            name: 'phone',
+            testMatch: /\.phone\.e2e\.ts/,
+            use: {
+                ...devices['Pixel 7'],
+                ...chrome,
                 testIdAttribute: 'data-test',
             },
         },

@@ -3,7 +3,7 @@
 Satu repository berisi dua aplikasi yang hanya terhubung lewat **REST API `/api/v1`**:
 
 - **Backend** — Laravel di root repo: REST API, auth (Fortify headless + Sanctum), queue, scheduler, webhook Telegram. Tidak me-render halaman.
-- **Frontend web** — SPA Vue 3 di `frontend/`, di-build ke `public/spa/` dan dilayani di domain yang sama (halaman di `/app/...` selama migrasi, `/` setelah M5).
+- **Frontend web** — SPA Vue 3 di `frontend/`, di-build ke `public/spa/` dan dilayani di domain yang sama: setiap path halaman (`/`, `/transactions`, …) dijawab dengan shell SPA, aset dari `/spa/assets/*`.
 
 Aplikasi **Android (Kotlin)** akan menjadi klien ketiga di repo terpisah, memakai API & spec OpenAPI yang sama. Alasan arsitektur: [18-api-first-migration.md](18-api-first-migration.md).
 
@@ -24,10 +24,12 @@ budgeting-app/
 │   └── views/                # Blade: template PDF & email saja
 ├── routes/                   # api, telegram, console (+ spa fallback)
 ├── storage/                  # log, cache, file struk privat
-├── tests/                    # 🧪 Pest (backend)
+├── tests/                    # 🧪 Pest (backend) + tests/e2e (Playwright)
 ├── .github/workflows/        # CI backend + frontend
 ├── CLAUDE.md  README.md
 ├── composer.json  phpunit.xml  phpstan.neon  pint.json
+├── package.json  pnpm-workspace.yaml   # workspace pnpm (root + frontend/): Playwright, format/lint spec & docs; `pnpm run dev/build` meneruskan ke frontend/
+├── playwright.config.ts  vite.config.ts  tsconfig.json   # E2E + tooling root
 └── .env.example  .gitignore  .editorconfig
 ```
 
@@ -111,7 +113,7 @@ resources/views/
 routes/
 ├── api.php                   # /api/v1 (auth, me, families, wallets, ... per domain)
 ├── telegram.php              # POST /telegram/webhook
-├── web.php                   # selama migrasi: route `app/{path?}` → SpaController (public/spa/index.html + file PWA)
+├── web.php                   # fallback GET → SpaController (public/spa/index.html + file PWA di root), `/.well-known/passkey-endpoints`, `/app/*` lama → path yang sama
 └── console.php               # jadwal scheduler
 
 storage/app/private/receipts/{family_id}/{yyyy}/{mm}/
@@ -125,7 +127,7 @@ tests/
 ├── Fixtures/{telegram,receipts}/  GoldenFamily.php
 └── Concerns/                 # WithFamily, ActsAsTelegram
 
-frontend/tests/e2e/           # Playwright (SPA → API → DB)
+tests/e2e/                    # Playwright (SPA → API → DB), satu spec per fitur + navigation.phone.e2e.ts
 
 .github/workflows/
 └── tests.yml                 # PHP + Node, MySQL + Redis service, semua quality gate
@@ -135,22 +137,22 @@ frontend/tests/e2e/           # Playwright (SPA → API → DB)
 
 Contoh fitur **Budget**:
 
-| Lapisan                     | File                                                                                                                                                                                                            |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Rule                        | `docs/11-business-rules.md` (BR-F**)                                                                                                                                                                            |
-| Skenario test               | `docs/test-cases/budgets.md`                                                                                                                                                                                    |
-| Migration / Model / Factory | `database/migrations/*_create_budgets_table.php`, `app/Models/Budget.php`, `database/factories/BudgetFactory.php`                                                                                               |
-| Repository                  | `app/Repositories/Contracts/BudgetRepositoryInterface.php`, `app/Repositories/Eloquent/BudgetRepository.php`                                                                                                    |
-| Kalkulator murni            | `app/Support/Budget/BudgetCalculator.php`                                                                                                                                                                       |
-| Service                     | `app/Services/Budget/BudgetService.php`                                                                                                                                                                         |
-| DTO                         | `app/DTOs/Budget/BudgetData.php`, `BudgetProgressData.php`                                                                                                                                                      |
-| Event/Listener              | `app/Listeners/CheckBudgetThresholds.php`                                                                                                                                                                       |
-| Request / Policy            | `app/Http/Requests/Api/V1/Budget/*`, `app/Policies/BudgetPolicy.php`                                                                                                                                            |
-| Controller / Resource       | `app/Http/Controllers/Api/V1/Budget/BudgetController.php`, `app/Http/Resources/Budget/BudgetResource.php`                                                                                                       |
-| Bot                         | `app/Telegram/Handlers/Commands/BudgetCommand.php`                                                                                                                                                              |
-| Route                       | `routes/api.php` (grup `budgets`)                                                                                                                                                                               |
-| Frontend                    | `frontend/src/modules/budgets/{routes.ts,api.ts,pages,components,index.ts}`                                                                                                                                     |
-| Test                        | `tests/Unit/Support/BudgetCalculatorTest.php`, `tests/Feature/Api/V1/BudgetTest.php` (skenario), `tests/Feature/Consistency/*`, `frontend/src/modules/budgets/__tests__/*`, `frontend/tests/e2e/budgets.e2e.ts` |
+| Lapisan                     | File                                                                                                                                                                                                   |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Rule                        | `docs/11-business-rules.md` (BR-F**)                                                                                                                                                                   |
+| Skenario test               | `docs/test-cases/budgets.md`                                                                                                                                                                           |
+| Migration / Model / Factory | `database/migrations/*_create_budgets_table.php`, `app/Models/Budget.php`, `database/factories/BudgetFactory.php`                                                                                      |
+| Repository                  | `app/Repositories/Contracts/BudgetRepositoryInterface.php`, `app/Repositories/Eloquent/BudgetRepository.php`                                                                                           |
+| Kalkulator murni            | `app/Support/Budget/BudgetCalculator.php`                                                                                                                                                              |
+| Service                     | `app/Services/Budget/BudgetService.php`                                                                                                                                                                |
+| DTO                         | `app/DTOs/Budget/BudgetData.php`, `BudgetProgressData.php`                                                                                                                                             |
+| Event/Listener              | `app/Listeners/CheckBudgetThresholds.php`                                                                                                                                                              |
+| Request / Policy            | `app/Http/Requests/Api/V1/Budget/*`, `app/Policies/BudgetPolicy.php`                                                                                                                                   |
+| Controller / Resource       | `app/Http/Controllers/Api/V1/Budget/BudgetController.php`, `app/Http/Resources/Budget/BudgetResource.php`                                                                                              |
+| Bot                         | `app/Telegram/Handlers/Commands/BudgetCommand.php`                                                                                                                                                     |
+| Route                       | `routes/api.php` (grup `budgets`)                                                                                                                                                                      |
+| Frontend                    | `frontend/src/modules/budgets/{routes.ts,api.ts,pages,components,index.ts}`                                                                                                                            |
+| Test                        | `tests/Unit/Support/BudgetCalculatorTest.php`, `tests/Feature/Api/V1/BudgetTest.php` (skenario), `tests/Feature/Consistency/*`, `frontend/src/modules/budgets/__tests__/*`, `tests/e2e/budgets.e2e.ts` |
 
 ## 6. Alias & Namespace
 

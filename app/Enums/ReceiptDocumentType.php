@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-
 /**
  * Kinds of proof of payment that are accepted (BR-H11).
  */
-#[TypeScript]
 enum ReceiptDocumentType: string
 {
     case Receipt = 'receipt';

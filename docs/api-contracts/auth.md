@@ -164,6 +164,8 @@ Body `{ "email": "..." }` → **`200`** `{ "message": "Jika email terdaftar, lin
 
 **Response `202`** — `{ "message": "Link verifikasi baru sudah dikirim ke email kamu." }`; bila sudah terverifikasi → `200 { "message": "Email sudah terverifikasi." }`. Maks 6×/menit.
 
+Link di email verifikasi adalah route Fortify bertanda tangan `GET /email/verify/{id}/{hash}` (perlu sesi login; tamu dibawa ke `/login`): email ditandai terverifikasi lalu diarahkan ke beranda SPA `/?verified=1`.
+
 ---
 
 ### POST `/auth/token` — Android

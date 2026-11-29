@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-
 /**
  * pending → processing → parsed (draft, waiting for the user) → confirmed |
  * rejected | expired; failed when it could not be read (docs/06 §2).
  */
-#[TypeScript]
 enum ReceiptStatus: string
 {
     case Pending = 'pending';

@@ -8,9 +8,7 @@ use App\Enums\WalletType;
 use App\Models\Wallet;
 use App\Support\Money\MoneyFormatter;
 use Spatie\LaravelData\Data;
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-#[TypeScript]
 class WalletItemData extends Data
 {
     public function __construct(

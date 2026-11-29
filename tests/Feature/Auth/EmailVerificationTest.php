@@ -10,6 +10,10 @@ use Illuminate\Support\Facades\URL;
 use Laravel\Fortify\Features;
 use Tests\TestCase;
 
+/**
+ * The link in the verification email (Fortify's signed route) verifies the
+ * address and opens the SPA home; resending is POST /api/v1/auth/email/verification-notification.
+ */
 class EmailVerificationTest extends TestCase
 {
     use RefreshDatabase;
@@ -19,25 +23,6 @@ class EmailVerificationTest extends TestCase
         parent::setUp();
 
         $this->skipUnlessFortifyHas(Features::emailVerification());
-    }
-
-    public function test_email_verification_screen_can_be_rendered()
-    {
-        $user = User::factory()->unverified()->create();
-
-        $response = $this->actingAs($user)->get(route('verification.notice'));
-
-        $response->assertOk();
-    }
-
-    public function test_unverified_users_are_redirected_to_the_email_verification_prompt(): void
-    {
-        $user = User::factory()->unverified()->create();
-        createFamily($user);
-
-        $response = $this->actingAs($user)->get(route('dashboard'));
-
-        $response->assertRedirect(route('verification.notice'));
     }
 
     public function test_email_can_be_verified()
@@ -57,7 +42,7 @@ class EmailVerificationTest extends TestCase
         Event::assertDispatched(Verified::class);
 
         $this->assertTrue($user->fresh()->hasVerifiedEmail());
-        $response->assertRedirect(route('dashboard', absolute: false).'?verified=1');
+        $response->assertRedirect('/?verified=1');
     }
 
     public function test_email_is_not_verified_with_invalid_hash()
@@ -96,18 +81,6 @@ class EmailVerificationTest extends TestCase
         $this->assertFalse($user->fresh()->hasVerifiedEmail());
     }
 
-    public function test_verified_user_is_redirected_to_dashboard_from_verification_prompt(): void
-    {
-        $user = User::factory()->create();
-
-        Event::fake();
-
-        $response = $this->actingAs($user)->get(route('verification.notice'));
-
-        Event::assertNotDispatched(Verified::class);
-        $response->assertRedirect(route('dashboard', absolute: false));
-    }
-
     public function test_already_verified_user_visiting_verification_link_is_redirected_without_firing_event_again(): void
     {
         $user = User::factory()->create();
@@ -121,7 +94,7 @@ class EmailVerificationTest extends TestCase
         );
 
         $this->actingAs($user)->get($verificationUrl)
-            ->assertRedirect(route('dashboard', absolute: false).'?verified=1');
+            ->assertRedirect('/?verified=1');
 
         Event::assertNotDispatched(Verified::class);
         $this->assertTrue($user->fresh()->hasVerifiedEmail());

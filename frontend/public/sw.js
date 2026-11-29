@@ -1,5 +1,5 @@
 /*
- * Service worker of the web SPA (docs/15 §13), scope /app/.
+ * Service worker of the web SPA (docs/15 §13), scope /.
  *
  * - Built assets (/spa/assets/*, hashed and immutable) and icons: cache first.
  * - Pages and API data: always from the network, so numbers are never stale.
@@ -8,7 +8,7 @@
  */
 const VERSION = 'v1';
 const STATIC_CACHE = `budgeting-spa-static-${VERSION}`;
-const OFFLINE_URL = '/app/offline.html';
+const OFFLINE_URL = '/offline.html';
 
 self.addEventListener('install', (event) => {
     event.waitUntil(

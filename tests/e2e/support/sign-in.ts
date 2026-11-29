@@ -15,10 +15,10 @@ export async function signIn(
     account: { email: string; password: string } = DEMO.owner,
 ): Promise<void> {
     await page.context().clearCookies();
-    await page.goto('/app/login');
+    await page.goto('/login');
     await page.getByLabel('Email').fill(account.email);
     await page.getByLabel('Password', { exact: true }).fill(account.password);
     await page.getByRole('button', { name: 'Masuk' }).click();
-    await expect(page).toHaveURL(/\/app\/$/);
+    await expect(page).toHaveURL(/:\d+\/$/);
     await settled(page);
 }

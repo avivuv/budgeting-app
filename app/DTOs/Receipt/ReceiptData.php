@@ -11,12 +11,10 @@ use App\Models\ReceiptItem;
 use App\Models\Transaction;
 use App\Support\Money\MoneyFormatter;
 use Spatie\LaravelData\Data;
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A receipt draft for the review screen and the API (docs/06 §8).
  */
-#[TypeScript]
 class ReceiptData extends Data
 {
     /**

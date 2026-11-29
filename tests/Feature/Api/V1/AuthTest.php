@@ -149,10 +149,12 @@ describe('positive', function () {
             ->assertJsonPath('message', 'Jika email terdaftar, link reset password sudah dikirim.');
 
         $token = null;
-        Notification::assertSentTo($ayah, ResetPassword::class, function (ResetPassword $notification) use (&$token) {
+        Notification::assertSentTo($ayah, ResetPassword::class, function (ResetPassword $notification) use (&$token, $ayah) {
             $token = $notification->token;
 
-            return true;
+            // The link opens the SPA page that posts the new password here.
+            return $notification->toMail($ayah)->actionUrl
+                === url('/reset-password/'.$token).'?email=ayah%40budgeting.test';
         });
 
         $this->postJson('/api/v1/auth/reset-password', [

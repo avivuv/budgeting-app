@@ -9,9 +9,8 @@ use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Str;
 
 /**
- * Turns service payloads (spatie/laravel-data DTOs shared with the legacy
- * Inertia pages, camelCase) into REST API JSON with snake_case keys
- * (docs/api-contracts/README.md). List keys and values are left alone.
+ * Turns service payloads (spatie/laravel-data DTOs, camelCase) into REST API
+ * JSON with snake_case keys (docs/api-contracts/README.md). List keys and values are left alone.
  */
 final class SnakeCase
 {

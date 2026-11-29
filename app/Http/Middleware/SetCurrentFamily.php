@@ -50,7 +50,7 @@ class SetCurrentFamily
         if ($family === null) {
             return $request->is('api/*') || $request->expectsJson()
                 ? response()->json(['message' => __('auth.no_family'), 'code' => 'no_family'], 409)
-                : redirect()->route('onboarding.create');
+                : redirect('/onboarding');
         }
 
         // BR-I05: suspended families cannot read or write.

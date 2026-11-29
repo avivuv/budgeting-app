@@ -78,7 +78,7 @@ describe('positive', function () {
             FamilyInvitationNotification::class,
             fn ($notification, $channels, AnonymousNotifiable $to) => $to->routes['mail'] === 'adik@contoh.com'
                 // The link opens the web app's invitation page.
-                && $notification->toMail($to)->actionUrl === url('/app/invitations/'.$invitation->token),
+                && $notification->toMail($to)->actionUrl === url('/invitations/'.$invitation->token),
         );
 
         $this->getJson('/api/v1/invitations')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.email', 'adik@contoh.com');

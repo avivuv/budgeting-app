@@ -60,9 +60,6 @@ jobs:
           php artisan key:generate
           mysql -h 127.0.0.1 -uroot -e "CREATE DATABASE IF NOT EXISTS budgeting_app_log_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 
-      - name: Build frontend (generates Wayfinder routes)
-        run: pnpm run build
-
       - name: PHP code style (Pint)
         run: ./vendor/bin/pint --test
 
@@ -72,14 +69,11 @@ jobs:
       - name: Tests (Pest on MySQL)
         run: ./vendor/bin/pest
 
-      - name: Frontend format & lint
+      - name: Format & lint (E2E specs, config, docs)
         run: pnpm run check
 
-      - name: Frontend type check
+      - name: E2E specs type check
         run: pnpm run types:check
-
-      - name: Frontend tests (Vitest)
-        run: pnpm run test
 
       - name: SPA format & lint
         run: pnpm --dir frontend run check
@@ -145,9 +139,6 @@ jobs:
         run: |
           cp .env.example .env
           php artisan key:generate
-
-      - name: Build frontend
-        run: pnpm run build
 
       - name: Build web SPA
         run: pnpm --dir frontend run build

@@ -48,4 +48,4 @@ Body `{ "id": "<uuid>" }` untuk satu notifikasi, atau `{}` untuk semua. **Respon
 ## Penyesuaian M4 (29 Nov 2026)
 
 - `data` kini lewat `NotificationResource`, sehingga bertipe di OpenAPI (`NotificationResource[]`); isi JSON tidak berubah.
-- Halaman web lama `/notifications` dihapus; web memakai `/app/notifications` (SPA) di atas endpoint ini.
+- Halaman web lama `/notifications` dihapus; web memakai `/notifications` (SPA) di atas endpoint ini.

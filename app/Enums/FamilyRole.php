@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-
 /**
  * Role of a user inside a family (docs/03-multi-tenancy.md §4).
  */
-#[TypeScript]
 enum FamilyRole: string
 {
     case Owner = 'owner';

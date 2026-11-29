@@ -2,9 +2,9 @@
 
 Instruksi wajib untuk AI assistant (Claude Code) di repo ini. Dibaca otomatis setiap sesi.
 
-**Arsitektur API-first:** backend Laravel hanya REST API `/api/v1`; web = SPA Vue di `frontend/`; Android (Kotlin) nanti memakai API yang sama. Saat ini sedang **migrasi dari Inertia** ([docs/18-api-first-migration.md](docs/18-api-first-migration.md)) — kode Inertia lama hanya dipertahankan sampai penggantinya siap, **jangan menambah fitur/halaman Inertia baru**.
+**Arsitektur API-first:** backend Laravel hanya REST API `/api/v1`; web = SPA Vue di `frontend/` (dilayani di `/`); Android (Kotlin) nanti memakai API yang sama. Migrasi dari Inertia sudah selesai ([docs/18-api-first-migration.md](docs/18-api-first-migration.md)) — **tidak ada halaman server-rendered**; jangan menambah Inertia/Blade untuk halaman (Blade hanya untuk PDF & email).
 
-**Urutan pengerjaan:** Fase M (migrasi API-first) → Fase 5 → bot Telegram di fase terakhir. Ikuti [docs/09-roadmap.md](docs/09-roadmap.md).
+**Urutan pengerjaan:** Fase M (migrasi API-first, ✅) → Fase 5 → bot Telegram di fase terakhir. Ikuti [docs/09-roadmap.md](docs/09-roadmap.md).
 
 ## Project
 
@@ -38,7 +38,9 @@ Backend: Laravel 13 (PHP 8.4) REST API · Fortify headless (auth, 2FA, passkeys)
 composer test        # pint --test + phpstan + pest
 ./vendor/bin/pint
 ./vendor/bin/phpstan
-pnpm run check && pnpm run types:check && pnpm run test   # selama migrasi: root (Inertia lama) dan frontend/ (SPA)
+pnpm run check && pnpm run types:check                   # root: spec E2E, config, docs
+pnpm --dir frontend run check && pnpm --dir frontend run types:check && pnpm --dir frontend run test   # SPA
+pnpm run build && pnpm run test:e2e                        # E2E (Playwright) bila menyentuh alur UI
 ```
 
 Semua harus hijau. Laporkan hasil apa adanya — jika ada test gagal, sampaikan.
@@ -64,7 +66,7 @@ Semua harus hijau. Laporkan hasil apa adanya — jika ada test gagal, sampaikan.
 | [15-frontend-architecture](docs/15-frontend-architecture.md) | setiap membuat halaman/komponen Vue                                 |
 | [16-backend-architecture](docs/16-backend-architecture.md)   | setiap membuat class backend                                        |
 | [17-project-structure](docs/17-project-structure.md)         | menentukan lokasi file baru                                         |
-| [18-api-first-migration](docs/18-api-first-migration.md)     | selama migrasi Inertia → API + SPA                                  |
+| [18-api-first-migration](docs/18-api-first-migration.md)     | latar belakang arsitektur API + SPA (migrasi selesai)               |
 | [test-cases/](docs/test-cases/README.md)                     | sebelum menulis test sebuah fitur                                   |
 | [api-contracts/](docs/api-contracts/README.md)               | sebelum membuat/mengubah endpoint                                   |
 

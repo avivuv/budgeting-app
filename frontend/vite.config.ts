@@ -4,18 +4,17 @@ import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vite-plus';
 
 /*
- * Web SPA (docs/15-frontend-architecture.md). Pages live under /app/ during
- * the migration (docs/18 §4, moved to / in M5); the built files go to
- * public/spa/. The two differ on purpose: a real public/app folder would make
- * PHP's built-in server treat /app as the script base and route /app/register
- * to the old /register page. In development Vite proxies the API and Sanctum
- * to the Laragon site, so the session cookie stays on one origin.
+ * Web SPA (docs/15-frontend-architecture.md). Pages live at the site root
+ * (Laravel answers every page path with the shell, SpaController); the built
+ * files go to public/spa/ and are served from /spa/. In development Vite
+ * proxies the API, Sanctum and the few Fortify session endpoints the SPA
+ * calls to the Laragon site, so the session cookie stays on one origin.
  */
 const backend = process.env.BACKEND_URL ?? 'http://budgeting-app.test';
 
 export default defineConfig(({ command }) => ({
-    // Built files are served from /spa/; the dev server serves the pages at /app/.
-    base: command === 'build' ? '/spa/' : '/app/',
+    // Built files are served from /spa/; the dev server serves the pages at /.
+    base: command === 'build' ? '/spa/' : '/',
     plugins: [tailwindcss(), vue()],
     resolve: {
         alias: {
@@ -28,6 +27,7 @@ export default defineConfig(({ command }) => ({
             '/api': { target: backend, changeOrigin: true },
             '/sanctum': { target: backend, changeOrigin: true },
             '/user/passkeys': { target: backend, changeOrigin: true },
+            '/user/confirm-password': { target: backend, changeOrigin: true },
         },
     },
     build: {

@@ -7,9 +7,7 @@ namespace App\DTOs\Category;
 use App\Enums\CategoryType;
 use App\Models\Category;
 use Spatie\LaravelData\Data;
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-#[TypeScript]
 class CategoryItemData extends Data
 {
     /**

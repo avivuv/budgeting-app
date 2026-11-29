@@ -7,12 +7,10 @@ namespace App\DTOs\Dashboard;
 use App\Support\Math\Percentage;
 use App\Support\Money\MoneyFormatter;
 use Spatie\LaravelData\Data;
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * An amount compared with the previous period (BR-A05: change is null = "Baru").
  */
-#[TypeScript]
 class StatData extends Data
 {
     public function __construct(
