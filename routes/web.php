@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Web\Dashboard\DashboardController;
 use App\Http\Controllers\Web\Family\InvitationController;
 use App\Http\Controllers\Web\Family\MemberController;
 use App\Http\Controllers\Web\Family\OnboardingController;
@@ -12,9 +11,10 @@ use App\Http\Controllers\Web\Savings\SavingGoalController;
 use App\Http\Controllers\Web\SpaController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
 // No public landing page: guests end up on the login page, members on the dashboard.
-Route::redirect('/', '/dashboard')->name('home');
+Route::redirect('/', '/app/')->name('home');
 
 // Web SPA (frontend/) during the migration; the SPA does its own auth checks.
 Route::get('app/{path?}', SpaController::class)->where('path', '.*')->name('spa');
@@ -31,7 +31,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Everything below runs inside the active family (tenant).
     Route::middleware('family')->group(function () {
-        Route::get('dashboard', DashboardController::class)->name('dashboard');
+        // The dashboard moved to the SPA home (M4, docs/18 §4). The old pages and
+        // Fortify still send people to /dashboard: an Inertia visit gets a full
+        // page load into the SPA, a plain request a redirect.
+        Route::get('dashboard', fn () => Inertia::location('/app/'))->name('dashboard');
 
         // Transactions moved to the SPA (M4, docs/18 §4): /api/v1/transactions only.
 
@@ -51,7 +54,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         // Budgets moved to the SPA (M4, docs/18 §4): /api/v1/budgets only.
         // Alerts link to /budgets, which forwards to the SPA until it moves to / (M5).
-        Route::get('budgets', fn (Request $request) => redirect('/app/budgets'.($request->getQueryString() ? '?'.$request->getQueryString() : '')))
+        Route::get('budgets', fn (Request $request) => Inertia::location('/app/budgets'.($request->getQueryString() ? '?'.$request->getQueryString() : '')))
             ->name('budgets.index');
 
         Route::get('savings', [SavingGoalController::class, 'index'])->name('savings.index');

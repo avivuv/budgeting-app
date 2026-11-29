@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { dbOne } from './support/db';
 import { DEMO } from './support/env';
+import { settled } from './support/settle';
 import { expect, test } from './support/fixtures';
 
 /*
@@ -22,6 +23,7 @@ async function signIn(page: Page): Promise<void> {
         .fill(DEMO.owner.password);
     await page.getByRole('button', { name: 'Masuk' }).click();
     await expect(page).toHaveURL(/\/app\/$/);
+    await settled(page);
 }
 
 /** The total block shows what the server computed for the whole filter. */

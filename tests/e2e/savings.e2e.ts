@@ -1,5 +1,6 @@
 import { dbOne } from './support/db';
 import { expect, test } from './support/fixtures';
+import { settled } from './support/settle';
 
 test('create a goal, put money in and see the progress', async ({ page }) => {
     await page.goto('/savings');
@@ -39,6 +40,7 @@ test('create a goal, put money in and see the progress', async ({ page }) => {
     });
 
     await page.goto('/dashboard');
+    await settled(page);
     await expect(
         page.getByRole('progressbar', { name: 'Tujuan Liburan E2E' }),
     ).toBeVisible();

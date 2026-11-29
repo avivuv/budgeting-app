@@ -33,7 +33,7 @@ it('links the manifest from every page', function () {
     createFamily($user);
 
     $this->actingAs($user)
-        ->get(route('dashboard'))
+        ->get(route('profile.edit'))
         ->assertSee('<link rel="manifest" href="/manifest.webmanifest">', false)
         ->assertSee('name="theme-color"', false);
 });

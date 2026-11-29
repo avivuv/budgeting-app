@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { DEMO } from './support/env';
+import { settled } from './support/settle';
 
 /*
  * The web SPA (frontend/, served under /app during the migration, docs/18):
@@ -59,6 +60,7 @@ test('the owner signs in, sees the period summary from the API and signs out', a
         '/members',
     );
 
+    await settled(page);
     await page.getByTestId('user-menu').click();
     await page.getByTestId('logout-button').click();
     await expect(page).toHaveURL(/\/app\/login$/);
@@ -79,6 +81,7 @@ test('the owner creates a second family, switches back and forth', async ({
         .getByTestId('summary-amount')
         .first()
         .textContent();
+    await settled(page);
 
     // Onboarding a new family from the switcher.
     await page.getByTestId('family-switcher').click();
@@ -93,6 +96,7 @@ test('the owner creates a second family, switches back and forth', async ({
         'Usaha Warung',
     );
     await expect(page.getByTestId('summary-amount').first()).toHaveText('Rp 0');
+    await settled(page);
 
     // Back to the demo family: its numbers again (X-Family-Id follows).
     await page.getByTestId('family-switcher').click();

@@ -49,4 +49,4 @@
 | ERR-04 | User tanpa keluarga membuka daftar dompet                 | 409 dengan `code: no_family`                                                        |
 | ERR-05 | Validasi gagal                                            | 422, pesan Bahasa Indonesia memakai nama field Indonesia (mis. "Nama wajib diisi.") |
 | ERR-06 | Melanggar business rule (hapus dompet yang sudah dipakai) | 422 dengan `rule: "BR-C05"` dan `errors.general`                                    |
-| ERR-07 | Request API ke-61 dalam satu menit (user/token yang sama)  | 429 "Terlalu banyak permintaan. …"; user lain tidak ikut terblokir                   |
+| ERR-07 | Request API ke-61 dalam satu menit (user/token yang sama) | 429 "Terlalu banyak permintaan. …"; user lain tidak ikut terblokir                  |

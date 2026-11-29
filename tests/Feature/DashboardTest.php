@@ -1,9 +1,13 @@
 <?php
 
-use App\Enums\FamilyRole;
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\User;
-use Inertia\Testing\AssertableInertia as Assert;
-use Tests\Fixtures\GoldenFamily;
+
+/*
+| The dashboard lives in the SPA home since M4 (docs/18 §4). /dashboard stays
+| as the landing route of the old pages and Fortify; its widgets are covered
+| over the API (REP-01…REP-14, tests/Feature/Api/V1/ReportTest.php).
+*/
 
 it('redirects guests to the login page', function () {
     $this->get(route('dashboard'))->assertRedirect(route('login'));
@@ -15,77 +19,22 @@ it('sends users without a family to onboarding', function () {
         ->assertRedirect(route('onboarding.create'));
 });
 
-it('shows the dashboard to family members', function () {
+it('opens the SPA home for family members', function () {
     $user = User::factory()->create();
     createFamily($user);
 
-    $this->actingAs($user)->get(route('dashboard'))->assertOk();
+    $this->actingAs($user)->get(route('dashboard'))->assertRedirect('/app/');
 });
 
-it('renders the summary first and charts as deferred props [INV-03]', function () {
-    $this->travelTo('2026-10-31 12:00:00');
-    $golden = GoldenFamily::seed();
-
-    $this->actingAs($golden->ayah)
-        ->get(route('dashboard'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('dashboard/Index')
-            ->where('period.key', '2026-10')
-            ->where('summary.income.amount', GoldenFamily::EXPECTED['income'])
-            ->where('summary.expense.amount', GoldenFamily::EXPECTED['expense'])
-            ->where('summary.balance.amount', GoldenFamily::EXPECTED['total_balance'])
-            ->has('memberOptions', 2)
-            ->missing('cashflow')
-            ->missing('recent')
-            ->loadDeferredProps('charts', fn (Assert $reload) => $reload
-                ->has('cashflow', 6)
-                ->where('categories.1.amount', GoldenFamily::EXPECTED['food_including_restaurant'])
-                ->has('trend', 31)
-                ->has('members', 2))
-            ->loadDeferredProps('lists', fn (Assert $reload) => $reload
-                ->has('wallets', 3)
-                ->has('recent', 7)));
-});
-
-it('applies the wallet and member filters from the query string', function () {
-    $this->travelTo('2026-10-31 12:00:00');
-    $golden = GoldenFamily::seed();
-
-    $this->actingAs($golden->ayah)
-        ->get(route('dashboard', ['wallet' => $golden->wallets['BCA']->id, 'member' => $golden->ibu->id]))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('filters.wallet', $golden->wallets['BCA']->id)
-            ->where('filters.member', $golden->ibu->id)
-            ->where('summary.expense.amount', 400_000)
-            ->where('summary.balance.amount', 15_100_000));
-});
-
-it('opens a past period', function () {
-    $this->travelTo('2026-11-02 08:00:00');
-    $golden = GoldenFamily::seed();
-
-    $this->actingAs($golden->ayah)
-        ->get(route('dashboard', ['period' => '2026-10']))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('period.key', '2026-10')
-            ->where('period.nextKey', '2026-11')
-            ->where('summary.expense.amount', GoldenFamily::EXPECTED['expense']));
-});
-
-it('rejects a malformed period', function () {
+it('answers an Inertia visit with a full page load into the SPA', function () {
     $user = User::factory()->create();
     createFamily($user);
 
     $this->actingAs($user)
-        ->get(route('dashboard', ['period' => '2026-13']))
-        ->assertSessionHasErrors('period');
-});
-
-it('lets viewers read the dashboard but not create transactions [BR-B09]', function () {
-    $family = createFamily();
-    $viewer = addMember($family, FamilyRole::Viewer);
-
-    $this->actingAs($viewer)
-        ->get(route('dashboard'))
-        ->assertInertia(fn (Assert $page) => $page->where('canCreate', false));
+        ->get(route('dashboard'), [
+            'X-Inertia' => 'true',
+            'X-Inertia-Version' => (string) app(HandleInertiaRequests::class)->version(request()),
+        ])
+        ->assertStatus(409)
+        ->assertHeader('X-Inertia-Location', '/app/');
 });

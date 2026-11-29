@@ -1,9 +1,11 @@
 import { expect, test } from './support/fixtures';
+import { settled } from './support/settle';
 
 test('the bottom navigation and the + button work on a phone', async ({
     page,
 }) => {
     await page.goto('/dashboard');
+    await settled(page);
     const nav = page.getByRole('navigation', { name: 'Navigasi utama' });
 
     await expect(nav).toBeVisible();

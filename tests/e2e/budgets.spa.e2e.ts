@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { dbOne } from './support/db';
 import { DEMO } from './support/env';
+import { settled } from './support/settle';
 import { expect, test } from './support/fixtures';
 
 /*
@@ -24,6 +25,7 @@ async function signIn(page: Page): Promise<void> {
         .fill(DEMO.owner.password);
     await page.getByRole('button', { name: 'Masuk' }).click();
     await expect(page).toHaveURL(/\/app\/$/);
+    await settled(page);
 }
 
 function storedBudget(category: string) {
@@ -51,9 +53,7 @@ test('the owner plans, changes, copies and deletes budgets', async ({
     await signIn(page);
 
     // The menu entry now opens the SPA page, not the old one.
-    await page
-        .getByRole('link', { name: 'Budget', exact: true })
-        .click();
+    await page.getByRole('link', { name: 'Budget', exact: true }).click();
     await expect(page).toHaveURL(/\/app\/budgets$/);
     await expect(
         page.getByRole('heading', { name: 'Budget', level: 2 }),
@@ -127,8 +127,9 @@ test('the owner plans, changes, copies and deletes budgets', async ({
     await dialog.getByRole('button', { name: 'Batal' }).click();
     expect(storedBudget('Belanja Harian')?.amount).toBe(5000000);
 
-    // The old dashboard reads the same budget.
-    await page.goto('/dashboard');
+    // The dashboard reads the same budget.
+    await page.goto('/app/');
+    await settled(page);
     await expect(
         page.getByRole('progressbar', { name: /Belanja Harian/ }),
     ).toBeVisible();

@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { DEMO } from './support/env';
 import { dbOne } from './support/db';
+import { settled } from './support/settle';
 import { expect, test } from './support/fixtures';
 
 /*
@@ -23,6 +24,7 @@ async function signIn(page: Page): Promise<void> {
         .fill(DEMO.owner.password);
     await page.getByRole('button', { name: 'Masuk' }).click();
     await expect(page).toHaveURL(/\/app\/$/);
+    await settled(page);
 }
 
 test('the owner sees, adds and archives wallets', async ({ page }) => {

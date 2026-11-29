@@ -10,6 +10,7 @@ setup('log in as the demo owner', async ({ page }) => {
     await page.locator('input[name=password]').fill(DEMO.owner.password);
     await page.locator('button[type=submit]').click();
 
-    await expect(page).toHaveURL(/\/dashboard$/);
+    // Fortify's home (/dashboard) opens the SPA home since M4.
+    await expect(page).toHaveURL(/\/app\/$/);
     await page.context().storageState({ path: 'tests/e2e/.auth/owner.json' });
 });
