@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Support\Facades\File;
 
 /*
@@ -78,4 +79,13 @@ it('points password managers at the SPA security page for passkeys', function ()
     $this->getJson('/.well-known/passkey-endpoints')
         ->assertOk()
         ->assertExactJson(['enroll' => url('/app/settings/security'), 'manage' => url('/app/settings/security')]);
+});
+
+it('forwards the old reports page to the SPA with its filter', function () {
+    $user = User::factory()->create();
+    createFamily($user);
+
+    $this->actingAs($user)
+        ->get('/reports?tab=categories&from=2026-10-01&to=2026-10-31')
+        ->assertRedirect('/app/reports?from=2026-10-01&tab=categories&to=2026-10-31');
 });

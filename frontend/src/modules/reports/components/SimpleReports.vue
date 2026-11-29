@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { formatPercent } from '@/lib/money';
+import { formatPercent } from '@/core/lib/money';
+import type { ReportRows } from '../api';
 import ReportTable from './ReportTable.vue';
 
 /*
@@ -10,9 +11,10 @@ defineProps<{
     rows: unknown;
 }>();
 
-const members = (rows: unknown) => rows as App.DTOs.Report.MemberRowData[];
-const wallets = (rows: unknown) => rows as App.DTOs.Report.WalletMovementData[];
-const ranked = (rows: unknown) => rows as App.DTOs.Report.RankedRowData[];
+// `rows` matches `tab` (the API sends one shape per report).
+const members = (rows: unknown) => rows as ReportRows['members'];
+const wallets = (rows: unknown) => rows as ReportRows['wallets'];
+const ranked = (rows: unknown) => rows as ReportRows['tags'];
 </script>
 
 <template>
@@ -28,7 +30,7 @@ const ranked = (rows: unknown) => rows as App.DTOs.Report.RankedRowData[];
         ]"
         :numeric="[1, 2, 3, 4]"
     >
-        <tr v-for="row in members(rows)" :key="row.userId ?? 0">
+        <tr v-for="row in members(rows)" :key="row.user_id ?? 0">
             <td class="px-3 py-2 font-medium">{{ row.name }}</td>
             <td class="px-3 py-2 text-right text-income">
                 {{ row.income.formatted }}
@@ -37,7 +39,7 @@ const ranked = (rows: unknown) => rows as App.DTOs.Report.RankedRowData[];
                 {{ row.expense.formatted }}
             </td>
             <td class="px-3 py-2 text-right">
-                {{ formatPercent(row.expenseShare) }}
+                {{ formatPercent(row.expense_share) }}
             </td>
             <td class="px-3 py-2 text-right">{{ row.count }}</td>
         </tr>
@@ -61,8 +63,8 @@ const ranked = (rows: unknown) => rows as App.DTOs.Report.RankedRowData[];
             <td class="px-3 py-2 font-medium whitespace-nowrap">
                 {{ row.name }}
                 <span class="block text-xs text-muted-foreground">
-                    {{ row.typeLabel
-                    }}{{ row.isArchived ? ' · diarsipkan' : '' }}
+                    {{ row.type_label
+                    }}{{ row.is_archived ? ' · diarsipkan' : '' }}
                 </span>
             </td>
             <td class="px-3 py-2 text-right">{{ row.opening.formatted }}</td>
@@ -72,9 +74,11 @@ const ranked = (rows: unknown) => rows as App.DTOs.Report.RankedRowData[];
             <td class="px-3 py-2 text-right text-expense">
                 {{ row.expense.formatted }}
             </td>
-            <td class="px-3 py-2 text-right">{{ row.transferIn.formatted }}</td>
             <td class="px-3 py-2 text-right">
-                {{ row.transferOut.formatted }}
+                {{ row.transfer_in.formatted }}
+            </td>
+            <td class="px-3 py-2 text-right">
+                {{ row.transfer_out.formatted }}
             </td>
             <td class="px-3 py-2 text-right font-semibold">
                 {{ row.closing.formatted }}

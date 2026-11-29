@@ -15,8 +15,7 @@ import {
 import type { Navigation } from '@/core/layouts/navigation';
 
 /*
- * App menu. Pages already in the SPA use `to`; the rest still open the old
- * web page (`href`) until their module moves over in M4 (docs/18 §4).
+ * App menu: every entry is an SPA page (M4 done, docs/18 §4).
  */
 const home = { title: 'Beranda', icon: LayoutGrid, to: { name: 'home' } };
 const transactions = {
@@ -24,7 +23,11 @@ const transactions = {
     icon: ArrowLeftRight,
     to: { name: 'transactions.index' },
 };
-const reports = { title: 'Laporan', icon: ChartPie, href: '/reports' };
+const reports = {
+    title: 'Laporan',
+    icon: ChartPie,
+    to: { name: 'reports.index' },
+};
 
 export const navigation: Navigation = {
     main: [

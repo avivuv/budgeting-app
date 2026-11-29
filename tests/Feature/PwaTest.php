@@ -1,7 +1,5 @@
 <?php
 
-use App\Models\User;
-
 /*
 | Installable PWA (docs/07 §1, docs/15 §11): manifest, icons, service worker
 | and offline page are static files in public/.
@@ -29,11 +27,7 @@ it('has a root-scoped service worker that never caches pages or data', function 
 });
 
 it('links the manifest from every page', function () {
-    $user = User::factory()->create();
-    createFamily($user);
-
-    $this->actingAs($user)
-        ->get(route('reports.index'))
+    $this->get(route('login'))
         ->assertSee('<link rel="manifest" href="/manifest.webmanifest">', false)
         ->assertSee('name="theme-color"', false);
 });

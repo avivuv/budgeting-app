@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
 import { dbOne } from './support/db';
 import { DEMO } from './support/env';
+import { expect, test } from './support/fixtures';
 import { settled } from './support/settle';
 import { signIn } from './support/sign-in';
 import { totp } from './support/totp';

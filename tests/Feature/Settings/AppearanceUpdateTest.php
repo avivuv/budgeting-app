@@ -43,7 +43,7 @@ it('shares the saved preference with the frontend, ignoring the device cookie', 
 
     $this->actingAs($user)
         ->withUnencryptedCookie('appearance', 'light')
-        ->get('/reports')
+        ->get(route('password.confirm'))
         ->assertInertia(fn (Assert $page) => $page->where('appearance', 'dark'));
 });
 
@@ -58,6 +58,6 @@ it('renders the dark class server-side for dark preference', function () {
     createFamily($user);
 
     $this->actingAs($user)
-        ->get('/reports')
+        ->get(route('password.confirm'))
         ->assertSee('class="dark"', escape: false);
 });

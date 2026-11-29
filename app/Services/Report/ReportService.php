@@ -58,6 +58,31 @@ class ReportService
     }
 
     /**
+     * Quick ranges for the report filter, from the family's periods
+     * (BR-D01…D04): this one, the last one, the last three and this year.
+     *
+     * @return list<array{key: string, label: string, from: string, to: string}>
+     */
+    public function presets(): array
+    {
+        $current = $this->periods->current();
+        $previous = $this->periods->previous($current);
+        $preset = fn (string $key, string $label, CarbonImmutable $from, CarbonImmutable $to): array => [
+            'key' => $key,
+            'label' => $label,
+            'from' => $from->toDateString(),
+            'to' => $to->toDateString(),
+        ];
+
+        return [
+            $preset('current', 'Periode ini', $current->start, $current->end),
+            $preset('previous', 'Periode lalu', $previous->start, $previous->end),
+            $preset('last_3', '3 periode terakhir', $this->periods->previous($previous)->start, $current->end),
+            $preset('year', 'Tahun ini', $current->end->startOfYear(), $current->end),
+        ];
+    }
+
+    /**
      * One report with the summary of its range — the payload shared by the web
      * page, the Excel/PDF export and the REST API.
      *

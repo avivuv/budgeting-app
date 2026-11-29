@@ -578,6 +578,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /**
+         * One report. `rows` depends on the report (docs/api-contracts/reports.md);
+         *     each shape is a typed resource for the OpenAPI document (M4)
+         */
         get: operations["v1.reports.show"];
         put?: never;
         post?: never;
@@ -1031,6 +1035,26 @@ export interface components {
             daily_allowance_formatted: string;
         };
         /**
+         * BudgetStatus
+         * @description BR-F04: safe < 80%, warning 80–<100%, over ≥ 100%.
+         * @enum {string}
+         */
+        BudgetStatus: "safe" | "warning" | "over";
+        /** BudgetTotalsResource */
+        BudgetTotalsResource: {
+            amount: number;
+            amount_formatted: string;
+            spent: number;
+            spent_formatted: string;
+            remaining: number;
+            remaining_formatted: string;
+            percentage: number | null;
+            status: components["schemas"]["BudgetStatus"];
+            status_label: string;
+            daily_allowance: number;
+            daily_allowance_formatted: string;
+        };
+        /**
          * BulkTransactionRequest
          * @description Bulk delete or category change (docs/api-contracts/transactions.md).
          */
@@ -1047,6 +1071,18 @@ export interface components {
             income: number;
             expense: number;
             net: number;
+        };
+        /** CashflowRowResource */
+        CashflowRowResource: {
+            key: string;
+            label: string;
+            start: string;
+            end: string;
+            income: components["schemas"]["MoneyResource"];
+            expense: components["schemas"]["MoneyResource"];
+            net: components["schemas"]["MoneyResource"];
+            opening: components["schemas"]["MoneyResource"];
+            closing: components["schemas"]["MoneyResource"];
         };
         /**
          * CategoryRequest
@@ -1072,6 +1108,37 @@ export interface components {
             keywords: string[];
             is_archived: boolean;
             children?: components["schemas"]["CategoryResource"][];
+        };
+        /** CategoryRowResource */
+        CategoryRowResource: {
+            id: number;
+            name: string;
+            color: string | null;
+            amount: components["schemas"]["MoneyResource"];
+            /** @description Share of the total, in percent. */
+            share: number | null;
+            previous: components["schemas"]["MoneyResource"];
+            /** @description Change against `previous` in percent; null when it was 0 (BR-A05). */
+            change: number | null;
+            count: number;
+            /** @description Sub-categories, same shape (their `children` is empty). */
+            children: {
+                id: number;
+                name: string;
+                color: string | null;
+                amount: {
+                    amount: number;
+                    formatted: string;
+                };
+                share: number | null;
+                previous: {
+                    amount: number;
+                    formatted: string;
+                };
+                change: number | null;
+                count: number;
+                children: unknown[];
+            }[];
         };
         /** CategorySliceResource */
         CategorySliceResource: {
@@ -1222,6 +1289,15 @@ export interface components {
         MemberRoleRequest: {
             role: components["schemas"]["FamilyRole"];
         };
+        /** MemberRowResource */
+        MemberRowResource: {
+            user_id: number | null;
+            name: string;
+            income: components["schemas"]["MoneyResource"];
+            expense: components["schemas"]["MoneyResource"];
+            expense_share: number | null;
+            count: number;
+        };
         /** MemberTotalResource */
         MemberTotalResource: {
             user_id: number | null;
@@ -1237,6 +1313,11 @@ export interface components {
          */
         MergeCategoryRequest: {
             target_id: number;
+        };
+        /** MoneyResource */
+        MoneyResource: {
+            amount: number;
+            formatted: string;
         };
         /** NotificationResource */
         NotificationResource: {
@@ -1307,6 +1388,13 @@ export interface components {
             /** Format: email */
             email?: string;
             appearance?: components["schemas"]["Appearance"];
+        };
+        /** RankedRowResource */
+        RankedRowResource: {
+            name: string;
+            amount: components["schemas"]["MoneyResource"];
+            count: number;
+            share: number | null;
         };
         /**
          * ReadNotificationRequest
@@ -1380,6 +1468,12 @@ export interface components {
          * @enum {string}
          */
         ReportTab: "cashflow" | "categories" | "members" | "wallets" | "budget" | "yearly" | "merchants" | "tags";
+        /** ReportTotalsResource */
+        ReportTotalsResource: {
+            income: components["schemas"]["MoneyResource"];
+            expense: components["schemas"]["MoneyResource"];
+            net: components["schemas"]["MoneyResource"];
+        };
         /**
          * ResetPasswordRequest
          * @description Set a new password from the emailed link. See docs/api-contracts/auth.md.
@@ -1547,6 +1641,19 @@ export interface components {
             icon: string | null;
             is_archived: boolean;
         };
+        /** WalletMovementResource */
+        WalletMovementResource: {
+            id: number;
+            name: string;
+            type_label: string;
+            is_archived: boolean;
+            opening: components["schemas"]["MoneyResource"];
+            income: components["schemas"]["MoneyResource"];
+            expense: components["schemas"]["MoneyResource"];
+            transfer_in: components["schemas"]["MoneyResource"];
+            transfer_out: components["schemas"]["MoneyResource"];
+            closing: components["schemas"]["MoneyResource"];
+        };
         /**
          * WalletRequest
          * @description Create or update a wallet (docs/api-contracts/wallets.md).
@@ -1578,6 +1685,30 @@ export interface components {
          * @enum {string}
          */
         WalletType: "cash" | "bank" | "ewallet" | "credit_card" | "other";
+        /** YearlyReportResource */
+        YearlyReportResource: {
+            year: number;
+            /** @description Short month labels, 12 of them. */
+            months: string[];
+            /** @description One row per category: 12 monthly amounts (integer rupiah) and the total. */
+            categories: {
+                id: number;
+                name: string;
+                values: number[];
+                total: {
+                    amount: number;
+                    formatted: string;
+                };
+            }[];
+            month_totals: {
+                amount: number;
+                formatted: string;
+            }[];
+            total: components["schemas"]["MoneyResource"];
+            income: components["schemas"]["MoneyResource"];
+            /** @description Short label of the month with the most expense; null without expense. */
+            peak_month: string | null;
+        };
     };
     responses: {
         /** @description Validation error */
@@ -1749,21 +1880,7 @@ export interface operations {
                                 next_key: string | null;
                                 is_current: boolean;
                             } | unknown;
-                            totals: {
-                                amount: number;
-                                amount_formatted: string;
-                                spent: number;
-                                spent_formatted: string;
-                                remaining: number;
-                                remaining_formatted: string;
-                                percentage: number | null;
-                                /** @enum {string} */
-                                status: "over" | "warning" | "safe";
-                                /** @enum {string} */
-                                status_label: "Lewat" | "Waspada" | "Aman";
-                                daily_allowance: number;
-                                daily_allowance_formatted: string;
-                            } | unknown;
+                            totals: components["schemas"]["BudgetTotalsResource"] | unknown;
                             available_categories: unknown[] | unknown;
                             can_manage: boolean | unknown;
                         } & {
@@ -1809,21 +1926,7 @@ export interface operations {
                                 next_key: string | null;
                                 is_current: boolean;
                             } | unknown;
-                            totals: {
-                                amount: number;
-                                amount_formatted: string;
-                                spent: number;
-                                spent_formatted: string;
-                                remaining: number;
-                                remaining_formatted: string;
-                                percentage: number | null;
-                                /** @enum {string} */
-                                status: "over" | "warning" | "safe";
-                                /** @enum {string} */
-                                status_label: "Lewat" | "Waspada" | "Aman";
-                                daily_allowance: number;
-                                daily_allowance_formatted: string;
-                            } | unknown;
+                            totals: components["schemas"]["BudgetTotalsResource"] | unknown;
                             available_categories: unknown[] | unknown;
                             can_manage: boolean | unknown;
                         } & {
@@ -1870,21 +1973,7 @@ export interface operations {
                                 next_key: string | null;
                                 is_current: boolean;
                             };
-                            totals: {
-                                amount: number;
-                                amount_formatted: string;
-                                spent: number;
-                                spent_formatted: string;
-                                remaining: number;
-                                remaining_formatted: string;
-                                percentage: number | null;
-                                /** @enum {string} */
-                                status: "over" | "warning" | "safe";
-                                /** @enum {string} */
-                                status_label: "Lewat" | "Waspada" | "Aman";
-                                daily_allowance: number;
-                                daily_allowance_formatted: string;
-                            };
+                            totals: components["schemas"]["BudgetTotalsResource"];
                             available_categories: unknown[];
                             can_manage: boolean;
                             copied: number;
@@ -3099,7 +3188,60 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: string;
+                        data: {
+                            tab: components["schemas"]["ReportTab"];
+                            /** @enum {string} */
+                            title: "Arus kas" | "Kategori" | "Anggota" | "Dompet" | "Budget" | "Tahunan" | "Merchant" | "Tag";
+                            from: string;
+                            to: string;
+                            range_label: string;
+                            year: number;
+                            type: components["schemas"]["TransactionType"];
+                            totals: components["schemas"]["ReportTotalsResource"];
+                            rows: components["schemas"]["CashflowRowResource"][] | components["schemas"]["CategoryRowResource"][] | components["schemas"]["MemberRowResource"][] | components["schemas"]["WalletMovementResource"][] | components["schemas"]["BudgetResource"][] | components["schemas"]["YearlyReportResource"] | components["schemas"]["RankedRowResource"][];
+                            budget_totals: components["schemas"]["BudgetTotalsResource"] | null;
+                        };
+                        meta: {
+                            /** @description Every report, in menu order. */
+                            tabs: {
+                                value: string;
+                                label: string;
+                            }[];
+                            presets: [
+                                {
+                                    /** @constant */
+                                    key: "current";
+                                    /** @constant */
+                                    label: "Periode ini";
+                                    from: string;
+                                    to: string;
+                                },
+                                {
+                                    /** @constant */
+                                    key: "previous";
+                                    /** @constant */
+                                    label: "Periode lalu";
+                                    from: string;
+                                    to: string;
+                                },
+                                {
+                                    /** @constant */
+                                    key: "last_3";
+                                    /** @constant */
+                                    label: "3 periode terakhir";
+                                    from: string;
+                                    to: string;
+                                },
+                                {
+                                    /** @constant */
+                                    key: "year";
+                                    /** @constant */
+                                    label: "Tahun ini";
+                                    from: string;
+                                    to: string;
+                                }
+                            ];
+                        };
                     };
                 };
             };

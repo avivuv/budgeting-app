@@ -54,10 +54,10 @@ test('the owner signs in, sees the period summary from the API and signs out', a
         'Keluarga Demo',
     );
 
-    // Menu items not yet moved to the SPA open the old pages.
+    // Every menu item is an SPA page now (M4 done).
     await expect(
         page.getByRole('link', { name: 'Laporan' }).first(),
-    ).toHaveAttribute('href', '/reports');
+    ).toHaveAttribute('href', '/app/reports');
 
     await settled(page);
     await page.getByTestId('user-menu').click();

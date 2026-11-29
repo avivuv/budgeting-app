@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import BaseChart from '@/components/charts/BaseChart.vue';
-import { formatMoney, formatMoneyShort } from '@/lib/money';
-import { cssVar } from '@/lib/theme';
+import BaseChart from '@/core/components/charts/BaseChart.vue';
+import { formatMoney, formatMoneyShort } from '@/core/lib/money';
+import { cssVar } from '@/core/lib/theme';
+import type { ReportRows } from '../api';
 import ReportTable from './ReportTable.vue';
 
 const props = defineProps<{
-    rows: App.DTOs.Report.CashflowRowData[];
+    rows: ReportRows['cashflow'];
 }>();
 
 const series = computed(() => [

@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\Budget\BudgetBulkRequest;
 use App\Http\Requests\Api\V1\Budget\BudgetPeriodRequest;
 use App\Http\Resources\BudgetResource;
+use App\Http\Resources\BudgetTotalsResource;
 use App\Models\Budget;
 use App\Models\User;
 use App\Services\Budget\BudgetService;
@@ -100,19 +101,7 @@ class BudgetController extends Controller
                     'next_key' => $this->budgets->nextPlannableKey($period),
                     'is_current' => $data->isCurrent,
                 ],
-                'totals' => [
-                    'amount' => (int) $totals['amount'],
-                    'amount_formatted' => $totals['amountFormatted'],
-                    'spent' => (int) $totals['spent'],
-                    'spent_formatted' => $totals['spentFormatted'],
-                    'remaining' => $totals['remaining'],
-                    'remaining_formatted' => $totals['remainingFormatted'],
-                    'percentage' => $totals['percentage'],
-                    'status' => $totals['status'],
-                    'status_label' => $totals['statusLabel'],
-                    'daily_allowance' => $totals['dailyAllowance'],
-                    'daily_allowance_formatted' => $totals['dailyAllowanceFormatted'],
-                ],
+                'totals' => new BudgetTotalsResource($totals),
                 'available_categories' => array_map(fn (array $category): array => [
                     'id' => $category['id'],
                     'name' => $category['name'],

@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Web\Family\SwitchFamilyController;
-use App\Http\Controllers\Web\Report\ReportController;
 use App\Http\Controllers\Web\SpaController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -34,8 +33,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         // Notifications moved to the SPA (M4, docs/18 §4): /api/v1/notifications only.
 
-        Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
-        Route::get('reports/export', [ReportController::class, 'export'])->name('reports.export');
+        // Reports moved to the SPA (M4, docs/18 §4): /api/v1/reports/* only.
+        // Bookmarks and the old pages' menu forward with the same filter.
+        Route::get('reports', fn (Request $request) => Inertia::location('/app/reports'.($request->getQueryString() ? '?'.$request->getQueryString() : '')))
+            ->name('reports.index');
 
         // Budgets moved to the SPA (M4, docs/18 §4): /api/v1/budgets only.
         // Alerts link to /budgets, which forwards to the SPA until it moves to / (M5).

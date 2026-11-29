@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import BaseChart from '@/components/charts/BaseChart.vue';
-import { formatMoney, formatPercent } from '@/lib/money';
-import { chartPalette } from '@/lib/theme';
+import BaseChart from '@/core/components/charts/BaseChart.vue';
+import { formatMoney, formatPercent } from '@/core/lib/money';
+import { chartPalette } from '@/core/lib/theme';
+import type { ReportRows } from '../api';
 import ReportTable from './ReportTable.vue';
 
-type Row = App.DTOs.Report.CategoryRowData;
-
 const props = defineProps<{
-    rows: Row[];
+    rows: ReportRows['categories'];
 }>();
 
 const colors = computed(() => {

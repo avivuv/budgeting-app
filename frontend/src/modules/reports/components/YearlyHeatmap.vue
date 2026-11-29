@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { formatMoneyShort } from '@/lib/money';
+import { formatMoneyShort } from '@/core/lib/money';
+import type { ReportRows } from '../api';
 import ReportTable from './ReportTable.vue';
 
 /*
@@ -8,7 +9,7 @@ import ReportTable from './ReportTable.vue';
  * only); exact numbers are in the cells and the export.
  */
 const props = defineProps<{
-    report: App.DTOs.Report.YearlyReportData;
+    report: ReportRows['yearly'];
 }>();
 
 const max = computed(() =>
@@ -24,10 +25,10 @@ function shade(value: number): string {
 
 <template>
     <div class="flex flex-col gap-3">
-        <p v-if="report.peakMonth" class="text-sm text-muted-foreground">
+        <p v-if="report.peak_month" class="text-sm text-muted-foreground">
             Pengeluaran terbesar di bulan
             <span class="font-semibold text-foreground">{{
-                report.peakMonth
+                report.peak_month
             }}</span>
             · total setahun {{ report.total.formatted }} · pemasukan
             {{ report.income.formatted }}
@@ -57,7 +58,7 @@ function shade(value: number): string {
                 <tr>
                     <td class="px-3 py-2">Total</td>
                     <td
-                        v-for="(month, i) in report.monthTotals"
+                        v-for="(month, i) in report.month_totals"
                         :key="i"
                         class="px-2 py-2 text-right text-xs"
                     >

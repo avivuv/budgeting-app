@@ -87,8 +87,14 @@ Semua angka dari service yang sama dengan bot & export, sehingga selalu sama (IN
     "totals": { "income": Money, "expense": Money, "net": Money },
     "rows": [ ... ],
     "budget_totals": null
+},
+  "meta": {
+    "tabs": [{ "value": "cashflow", "label": "Arus kas" }, ...],
+    "presets": [{ "key": "current", "label": "Periode ini", "from": "2026-10-01", "to": "2026-10-31" }, ...]
 } }
 ```
+
+`meta.tabs` = semua laporan berurutan (untuk menu). `meta.presets` = rentang cepat dari periode keluarga (BR-D01…D04): `current` Periode ini, `previous` Periode lalu, `last_3` 3 periode terakhir, `year` Tahun ini (awal tahun s.d. akhir periode berjalan) — klien tidak menghitung batas periode sendiri.
 
 `Money` = `{ "amount": 650000, "formatted": "Rp 650.000" }`.
 
@@ -98,7 +104,7 @@ Semua angka dari service yang sama dengan bot & export, sehingga selalu sama (IN
 | `categories` | `{ id, name, color, amount, share, previous, change, count, children: [...] }` — induk termasuk sub (BR-E04); dibanding rentang sebelumnya sepanjang sama |
 | `members`    | `{ user_id, name, income, expense, expense_share, count }`                                                                                                |
 | `wallets`    | `{ id, name, type_label, is_archived, opening, income, expense, transfer_in, transfer_out, closing }` (BR-C01); dompet arsip hanya bila ada mutasi        |
-| `budget`     | objek `Budget` periode yang memuat `from`; `budget_totals` = total budget                                                                                 |
+| `budget`     | objek `Budget` periode yang memuat `from` (sama dengan `GET /budgets`); `budget_totals` = `meta.totals` `GET /budgets`                                    |
 | `yearly`     | objek `{ year, months: ["Jan", ...], categories: [{ id, name, values: [12 angka], total }], month_totals, total, income, peak_month }`                    |
 | `merchants`  | 20 merchant/catatan teratas: `{ name, amount, count, share }`                                                                                             |
 | `tags`       | per tag: `{ name, amount, count, share }`                                                                                                                 |
@@ -121,11 +127,17 @@ Param sama dengan laporan + `format` = `xlsx` (default) / `pdf`. **Response `200
 
 Error sama dengan laporan, ditambah `422 format`. Klien SPA mengunduh lewat sesi (cookie), Android lewat `Authorization: Bearer` lalu menyimpan file.
 
+## Penyesuaian M4 — Laporan di SPA (30 Nov 2026)
+
+- `GET /reports/{report}` bertipe di OpenAPI: `MoneyResource`, `ReportTotalsResource`, dan per laporan `CashflowRowResource`, `CategoryRowResource`, `MemberRowResource`, `WalletMovementResource`, `BudgetResource`, `YearlyReportResource`, `RankedRowResource` (sebelumnya `string`). Key & isi tidak berubah, **kecuali** baris `budget`: kini objek `Budget` yang sama dengan `GET /budgets` (`category: { id, name, … }` bersarang, tanpa `amount_short`/`spent_short`) — sesuai kontrak, sebelumnya bentuk DTO datar.
+- Baru: `meta.tabs` dan `meta.presets` (sebelumnya hanya dikirim ke halaman web lama).
+- Halaman web lama `/reports` dihapus; web memakai `/app/reports` (SPA). `/reports` lama mengalihkan ke SPA dengan filter yang sama; `/reports/export` lama dihapus (export lewat `GET /reports/{report}/export`).
+
 ## Riwayat penyesuaian (M4 — Dashboard di SPA, 29 Nov 2026)
 
 - ✅ `GET /summary` dan `GET /dashboard/{widget}` kini bertipe di OpenAPI: `PeriodResource`, `DashboardSummaryResource`/`StatResource`, dan per widget `CashflowPointResource`, `CategorySliceResource`, `TrendPointResource`, `MemberTotalResource`, `WalletBalanceResource`, `BudgetResource`, `SavingGoalItemResource`, `TransactionResource` (sebelumnya `string`). Bentuk JSON tidak berubah.
 - ✅ Widget `goals` diuji dengan isi (REP-14).
-- ⬜ `GET /reports/{report}` masih `SnakeCase` tanpa tipe — diberi tipe saat halaman Laporan dipindah.
+- ✅ `GET /reports/{report}` bertipe (30 Nov 2026, lihat di bawah).
 
 ## Penyesuaian dari implementasi lama (M2 — Laporan, 4 Nov 2026)
 

@@ -216,15 +216,34 @@ describe('positive', function () {
         $this->getJson("/api/v1/reports/merchants?{$range}")->assertOk();
         $this->getJson("/api/v1/reports/tags?{$range}")->assertOk()->assertJsonPath('data.rows', []);
 
+        // The same Budget object as GET /budgets.
         $this->getJson("/api/v1/reports/budget?{$range}")->assertOk()
             ->assertJsonPath('data.rows.0.spent', 650_000)
-            ->assertJsonPath('data.budget_totals.amount', 800_000);
+            ->assertJsonPath('data.rows.0.category.name', 'Makanan & Minuman')
+            ->assertJsonPath('data.budget_totals.amount', 800_000)
+            ->assertJsonPath('data.budget_totals.status', 'warning');
 
         $this->getJson('/api/v1/reports/yearly?year=2026')->assertOk()
             ->assertJsonPath('data.year', 2026)
             ->assertJsonPath('data.rows.peak_month', 'Okt')
             ->assertJsonPath('data.rows.total.amount', GoldenFamily::EXPECTED['expense'])
             ->assertJsonCount(12, 'data.rows.month_totals');
+    });
+
+    it('[REP-15] lists the reports and the quick ranges of the family periods [BR-D01] [BR-D04]', function () {
+        reportAs($this->golden->ibu);
+
+        $meta = $this->getJson('/api/v1/reports/cashflow')->assertOk()->json('meta');
+
+        expect(collect($meta['tabs'])->pluck('value')->all())
+            ->toBe(['cashflow', 'categories', 'members', 'wallets', 'budget', 'yearly', 'merchants', 'tags'])
+            ->and($meta['tabs'][0]['label'])->toBe('Arus kas')
+            ->and($meta['presets'])->toBe([
+                ['key' => 'current', 'label' => 'Periode ini', 'from' => '2026-10-01', 'to' => '2026-10-31'],
+                ['key' => 'previous', 'label' => 'Periode lalu', 'from' => '2026-09-01', 'to' => '2026-09-30'],
+                ['key' => 'last_3', 'label' => '3 periode terakhir', 'from' => '2026-08-01', 'to' => '2026-10-31'],
+                ['key' => 'year', 'label' => 'Tahun ini', 'from' => '2026-01-01', 'to' => '2026-10-31'],
+            ]);
     });
 
     it('[REP-10] uses the current period when no range is given [BR-D01]', function () {
