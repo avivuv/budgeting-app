@@ -10,6 +10,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * A budget with its realisation (docs/api-contracts/budgets.md).
+ *
+ * @mixin BudgetItemData
  */
 class BudgetResource extends JsonResource
 {
@@ -18,31 +20,28 @@ class BudgetResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        /** @var BudgetItemData $item */
-        $item = $this->resource;
-
         return [
-            'id' => $item->id,
-            'period' => $item->period,
+            'id' => $this->id,
+            'period' => $this->period,
             'category' => [
-                'id' => $item->categoryId,
-                'name' => $item->categoryName,
-                'icon' => $item->categoryIcon,
-                'color' => $item->categoryColor,
-                'is_sub_category' => $item->isSubCategory,
-                'is_archived' => $item->isCategoryArchived,
+                'id' => $this->categoryId,
+                'name' => $this->categoryName,
+                'icon' => $this->categoryIcon,
+                'color' => $this->categoryColor,
+                'is_sub_category' => $this->isSubCategory,
+                'is_archived' => $this->isCategoryArchived,
             ],
-            'amount' => $item->amount,
-            'amount_formatted' => $item->amountFormatted,
-            'spent' => $item->spent,
-            'spent_formatted' => $item->spentFormatted,
-            'remaining' => $item->remaining,
-            'remaining_formatted' => $item->remainingFormatted,
-            'percentage' => $item->percentage,
-            'status' => $item->status->value,
-            'status_label' => $item->statusLabel,
-            'daily_allowance' => $item->dailyAllowance,
-            'daily_allowance_formatted' => $item->dailyAllowanceFormatted,
+            'amount' => $this->amount,
+            'amount_formatted' => $this->amountFormatted,
+            'spent' => $this->spent,
+            'spent_formatted' => $this->spentFormatted,
+            'remaining' => $this->remaining,
+            'remaining_formatted' => $this->remainingFormatted,
+            'percentage' => $this->percentage,
+            'status' => $this->status->value,
+            'status_label' => $this->statusLabel,
+            'daily_allowance' => $this->dailyAllowance,
+            'daily_allowance_formatted' => $this->dailyAllowanceFormatted,
         ];
     }
 }

@@ -991,6 +991,31 @@ export interface components {
         BudgetPeriodRequest: {
             period?: string | null;
         };
+        /** BudgetResource */
+        BudgetResource: {
+            id: number;
+            period: string;
+            category: {
+                id: number;
+                name: string;
+                icon: string | null;
+                color: string | null;
+                is_sub_category: boolean;
+                is_archived: boolean;
+            };
+            amount: number;
+            amount_formatted: string;
+            spent: number;
+            spent_formatted: string;
+            remaining: number;
+            remaining_formatted: string;
+            percentage: number | null;
+            /** @enum {string} */
+            status: "safe" | "warning" | "over";
+            status_label: string;
+            daily_allowance: number;
+            daily_allowance_formatted: string;
+        };
         /**
          * BulkTransactionRequest
          * @description Bulk delete or category change (docs/api-contracts/transactions.md).
@@ -1572,13 +1597,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Array of `BudgetResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: components["schemas"]["BudgetResource"][];
                         meta: {
                             period: {
                                 key: string;
@@ -1591,11 +1617,9 @@ export interface operations {
                                 is_current: boolean;
                             } | unknown;
                             totals: {
-                                /** @constant */
-                                amount: 0;
+                                amount: number;
                                 amount_formatted: string;
-                                /** @constant */
-                                spent: 0;
+                                spent: number;
                                 spent_formatted: string;
                                 remaining: number;
                                 remaining_formatted: string;
@@ -1612,8 +1636,6 @@ export interface operations {
                         } & {
                             [key: string]: unknown;
                         };
-                    } & {
-                        [key: string]: unknown;
                     };
                 };
             };
@@ -1635,13 +1657,14 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Array of `BudgetResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: components["schemas"]["BudgetResource"][];
                         meta: {
                             period: {
                                 key: string;
@@ -1654,11 +1677,9 @@ export interface operations {
                                 is_current: boolean;
                             } | unknown;
                             totals: {
-                                /** @constant */
-                                amount: 0;
+                                amount: number;
                                 amount_formatted: string;
-                                /** @constant */
-                                spent: 0;
+                                spent: number;
                                 spent_formatted: string;
                                 remaining: number;
                                 remaining_formatted: string;
@@ -1675,8 +1696,6 @@ export interface operations {
                         } & {
                             [key: string]: unknown;
                         };
-                    } & {
-                        [key: string]: unknown;
                     };
                 };
             };
@@ -1698,14 +1717,15 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Array of `BudgetResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
+                        data: components["schemas"]["BudgetResource"][];
                         message: string | "Tidak ada budget baru untuk disalin.";
-                        data: unknown[];
                         meta: {
                             period: {
                                 key: string;
@@ -1718,11 +1738,9 @@ export interface operations {
                                 is_current: boolean;
                             };
                             totals: {
-                                /** @constant */
-                                amount: 0;
+                                amount: number;
                                 amount_formatted: string;
-                                /** @constant */
-                                spent: 0;
+                                spent: number;
                                 spent_formatted: string;
                                 remaining: number;
                                 remaining_formatted: string;

@@ -14,8 +14,8 @@ use App\Models\User;
 use App\Services\Budget\BudgetService;
 use App\Services\Report\PeriodService;
 use App\Support\Period\Period;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 
@@ -29,7 +29,7 @@ class BudgetController extends Controller
         private readonly PeriodService $periods,
     ) {}
 
-    public function index(BudgetPeriodRequest $request): JsonResponse
+    public function index(BudgetPeriodRequest $request): AnonymousResourceCollection
     {
         Gate::authorize('viewAny', Budget::class);
 
@@ -39,7 +39,7 @@ class BudgetController extends Controller
     /**
      * Create or change several budgets of a period; all or nothing (BR-F01).
      */
-    public function update(BudgetBulkRequest $request): JsonResponse
+    public function update(BudgetBulkRequest $request): AnonymousResourceCollection
     {
         Gate::authorize('create', Budget::class);
 
@@ -52,7 +52,7 @@ class BudgetController extends Controller
     /**
      * BR-F07: copy the previous period's budgets into this one.
      */
-    public function copy(BudgetPeriodRequest $request): JsonResponse
+    public function copy(BudgetPeriodRequest $request): AnonymousResourceCollection
     {
         Gate::authorize('create', Budget::class);
 
@@ -77,7 +77,7 @@ class BudgetController extends Controller
      * @param  array<string, mixed>  $extra  top-level keys
      * @param  array<string, mixed>  $meta  extra meta keys
      */
-    private function respond(Request $request, Period $period, array $extra = [], array $meta = []): JsonResponse
+    private function respond(Request $request, Period $period, array $extra = [], array $meta = []): AnonymousResourceCollection
     {
         /** @var User $user */
         $user = $request->user();
@@ -85,9 +85,10 @@ class BudgetController extends Controller
         $totals = $this->budgets->totals($items, $period);
         $data = PeriodData::fromPeriod($period, $this->periods->current());
 
-        return response()->json([
+        // A resource collection so the OpenAPI document types `data` as
+        // BudgetResource[] for the SPA and Android (M4).
+        return BudgetResource::collection($items)->additional([
             ...$extra,
-            'data' => BudgetResource::collection($items)->resolve($request),
             'meta' => [
                 'period' => [
                     'key' => $data->key,
@@ -100,9 +101,9 @@ class BudgetController extends Controller
                     'is_current' => $data->isCurrent,
                 ],
                 'totals' => [
-                    'amount' => $totals['amount'],
+                    'amount' => (int) $totals['amount'],
                     'amount_formatted' => $totals['amountFormatted'],
-                    'spent' => $totals['spent'],
+                    'spent' => (int) $totals['spent'],
                     'spent_formatted' => $totals['spentFormatted'],
                     'remaining' => $totals['remaining'],
                     'remaining_formatted' => $totals['remainingFormatted'],
