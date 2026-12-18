@@ -55,4 +55,16 @@ interface FamilyRepositoryInterface extends BaseRepositoryInterface
      * @return Collection<int, Family>
      */
     public function activeFamilies(): Collection;
+
+    /**
+     * Soft-delete a family and reassign active family for affected members (BR-I08).
+     */
+    public function softDelete(Family $family): void;
+
+    /**
+     * Full structured snapshot of the active family's data for GDPR/PDP export (BR-I08).
+     *
+     * @return array<string, mixed>
+     */
+    public function exportSnapshot(Family $family): array;
 }

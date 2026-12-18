@@ -61,4 +61,5 @@ Urutan mengikuti tahap M1–M2 di [18-api-first-migration.md](../18-api-first-mi
 | Notifikasi                                           | [notifications.md](notifications.md) | ✅ test hijau |
 | Profil, Keamanan & Token                             | [settings.md](settings.md)           | ✅ test hijau |
 | Transaksi Berulang & Pengingat                       | [recurring.md](recurring.md)         | ✅ test hijau |
-| Ringkasan Terjadwal                                  | [summaries.md](summaries.md)         | 🟨 berjalan   |
+| Ringkasan Terjadwal                                  | [summaries.md](summaries.md)         | ✅ test hijau |
+| Export Data & Hapus Keluarga                         | [family-data.md](family-data.md)     | ✅ test hijau |

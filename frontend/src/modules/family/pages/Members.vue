@@ -30,6 +30,7 @@ import {
     useUpdateFamilySettings,
 } from '../api';
 import type { FamilySummarySettings, Member, Role } from '../api';
+import FamilyDataCard from '../components/FamilyDataCard.vue';
 import InviteForm from '../components/InviteForm.vue';
 
 const session = useSession();
@@ -119,6 +120,7 @@ const updateSettings = useUpdateFamilySettings();
 const canManageSettings = computed(
     () => familySettings.data.value?.meta.can_manage ?? false,
 );
+const isOwner = computed(() => session.currentFamily?.role === 'owner');
 
 async function toggleSummarySetting(
     key: keyof FamilySummarySettings,
@@ -328,6 +330,8 @@ async function toggleSummarySetting(
                     </label>
                 </CardContent>
             </Card>
+
+            <FamilyDataCard v-if="isOwner" />
 
             <div class="rounded-lg border p-4 text-xs text-muted-foreground">
                 <p class="mb-1 font-semibold text-foreground">Peran</p>

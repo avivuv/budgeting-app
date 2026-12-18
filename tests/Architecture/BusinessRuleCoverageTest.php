@@ -9,8 +9,6 @@ use Illuminate\Support\Facades\File;
 */
 
 const PENDING_BUSINESS_RULES = [
-    // Phase 5 — data export
-    'BR-I08',
     // Phase 6 — Telegram bot
     'BR-B10', 'BR-J01', 'BR-J02', 'BR-J03', 'BR-J04', 'BR-J05', 'BR-J06', 'BR-J07', 'BR-J08', 'BR-J09', 'BR-J10',
 ];

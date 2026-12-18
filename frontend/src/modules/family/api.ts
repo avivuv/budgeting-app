@@ -163,3 +163,19 @@ export function useAcceptInvitation() {
             ),
     });
 }
+
+export function useDeleteFamily() {
+    return useMutation({
+        mutationFn: ({
+            familyId,
+            password,
+        }: {
+            familyId: number;
+            password: string;
+        }) =>
+            api.delete<Envelope<Me> & { message: string }>(
+                `/families/${familyId}`,
+                { password },
+            ),
+    });
+}

@@ -6,16 +6,19 @@ namespace App\Http\Controllers\Api\V1\Family;
 
 use App\Http\Controllers\Api\V1\Auth\Concerns\RespondsWithMe;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\Account\ConfirmPasswordRequest;
 use App\Http\Requests\Api\V1\Family\FamilyRequest;
 use App\Models\User;
+use App\Services\Family\FamilyExportService;
 use App\Services\Family\FamilyService;
 use App\Services\Family\MembershipService;
+use App\Services\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
- * Switch the active family or leave one (docs/api-contracts/family.md).
- * Both work on any family of the user, not only the active one.
+ * Create, switch, leave, export or delete a family (docs/api-contracts/family.md, family-data.md).
  */
 class FamilyController extends Controller
 {
@@ -23,7 +26,9 @@ class FamilyController extends Controller
 
     public function __construct(
         private readonly FamilyService $families,
+        private readonly FamilyExportService $exporter,
         private readonly MembershipService $members,
+        private readonly TenantContext $tenant,
     ) {}
 
     /**
@@ -64,5 +69,36 @@ class FamilyController extends Controller
         abort_unless($this->members->leaveFamily($user, $family), 404);
 
         return $this->me($user, stored: true)->additional(['message' => 'Kamu telah keluar dari keluarga.'])->response();
+    }
+
+    /**
+     * BR-I08: Owner exports all family data as a ZIP archive (JSON + CSV + receipts).
+     */
+    public function export(Request $request): BinaryFileResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $family = $this->tenant->get();
+        $zipPath = $this->exporter->exportZip($family, $user);
+        $filename = "data-{$family->slug}-".now($family->timezone ?: 'Asia/Jakarta')->toDateString().'.zip';
+
+        return response()
+            ->download($zipPath, $filename, ['Content-Type' => 'application/zip'])
+            ->deleteFileAfterSend(true);
+    }
+
+    /**
+     * BR-I08: Owner soft-deletes a family (30-day retention).
+     */
+    public function destroy(ConfirmPasswordRequest $request, int $family): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        abort_unless($this->families->deleteFamily($user, $family), 404);
+
+        return $this->me($user->refresh(), stored: true)
+            ->additional(['message' => 'Keluarga dihapus. Data akan dihapus permanen setelah 30 hari.'])
+            ->response();
     }
 }

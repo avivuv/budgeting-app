@@ -10,6 +10,7 @@ use App\Enums\FamilyRole;
 use App\Enums\WalletType;
 use App\Models\Family;
 use App\Models\User;
+use App\Repositories\Contracts\ActivityRepositoryInterface;
 use App\Repositories\Contracts\CategoryRepositoryInterface;
 use App\Repositories\Contracts\FamilyRepositoryInterface;
 use App\Repositories\Contracts\WalletRepositoryInterface;
@@ -24,6 +25,7 @@ class FamilyService
         private readonly FamilyRepositoryInterface $families,
         private readonly WalletRepositoryInterface $wallets,
         private readonly CategoryRepositoryInterface $categories,
+        private readonly ActivityRepositoryInterface $activities,
         private readonly TenantContext $tenant,
     ) {}
 
@@ -133,6 +135,30 @@ class FamilyService
         $family = $this->families->update($family, ['settings' => $updated]);
 
         return $this->summaryPreferences($family);
+    }
+
+    /**
+     * Soft-delete a family owned by $actor (30-day retention, BR-I08).
+     * Returns false when the user is not a member of that family (BR-I06).
+     */
+    public function deleteFamily(User $actor, int $familyId): bool
+    {
+        $family = $this->families->findForMember($familyId, $actor);
+
+        if ($family === null) {
+            return false;
+        }
+
+        if ($this->families->roleOf($family, $actor) !== FamilyRole::Owner) {
+            abort(403, 'Hanya pemilik keluarga yang dapat menghapus keluarga.');
+        }
+
+        DB::transaction(function () use ($family, $actor): void {
+            $this->activities->record($family->id, $family, $actor, 'deleted', "Menghapus keluarga {$family->name}");
+            $this->families->softDelete($family);
+        });
+
+        return true;
     }
 
     private function seedDefaults(): void

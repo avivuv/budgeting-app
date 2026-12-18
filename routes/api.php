@@ -72,6 +72,7 @@ Route::prefix('v1')
             Route::post('families', [FamilyController::class, 'store'])->name('families.store');
             Route::put('families/{family}/switch', [FamilyController::class, 'switch'])->whereNumber('family')->name('families.switch');
             Route::post('families/{family}/leave', [FamilyController::class, 'leave'])->whereNumber('family')->name('families.leave');
+            Route::delete('families/{family}', [FamilyController::class, 'destroy'])->whereNumber('family')->name('families.destroy');
             Route::post('invitations/token/{token}/accept', [InvitationController::class, 'accept'])->name('invitations.token.accept');
             Route::post('notifications/read', [NotificationController::class, 'read'])->name('notifications.read');
 
@@ -108,6 +109,7 @@ Route::prefix('v1')
             Route::get('savings', [SavingGoalController::class, 'index'])->name('savings.index');
             Route::get('members', [MemberController::class, 'index'])->name('members.index');
             Route::get('family/settings', [FamilySettingsController::class, 'show'])->name('family.settings.show');
+            Route::get('family/export', [FamilyController::class, 'export'])->name('family.export');
             Route::get('invitations', [InvitationController::class, 'index'])->name('invitations.index');
             Route::get('receipts', [ReceiptController::class, 'index'])->name('receipts.index');
             Route::get('receipts/{receipt}', [ReceiptController::class, 'show'])->name('receipts.show');
