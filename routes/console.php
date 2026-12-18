@@ -15,3 +15,7 @@ Schedule::command('backup:run')->dailyAt('02:00')->onOneServer();
 // Receipt drafts expire after 24 hours; stale files are deleted after 7 days (BR-H10).
 
 Schedule::command('receipts:expire')->hourly()->onOneServer();
+
+// Process due recurring transactions and send bill reminders daily (BR-G01..G04).
+
+Schedule::command('recurring:process')->dailyAt('06:00')->onOneServer();

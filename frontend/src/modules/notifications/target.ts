@@ -19,5 +19,12 @@ export function notificationTarget(
         };
     }
 
+    if (
+        notification.kind === 'recurring_reminder' ||
+        notification.kind === 'recurring_paused'
+    ) {
+        return { name: 'recurring.index' };
+    }
+
     return null;
 }

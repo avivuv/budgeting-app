@@ -189,9 +189,9 @@ class TransactionService
         $previousDate = $transaction->date;
 
         return DB::transaction(function () use ($transaction, $data, $previousDate): Transaction {
-            // Source, receipt and author never change on edit (BR-B07).
+            // Source, receipt, recurring link and author never change on edit (BR-B07).
             $attributes = $data->toModelArray();
-            unset($attributes['source'], $attributes['receipt_id']);
+            unset($attributes['source'], $attributes['receipt_id'], $attributes['recurring_rule_id']);
 
             $transaction = $this->transactions->update($transaction, $attributes);
             $this->transactions->syncTags($transaction, $this->tags->idsForNames($data->normalizedTags()));

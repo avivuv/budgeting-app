@@ -84,4 +84,9 @@ class FamilyRepository extends BaseRepository implements FamilyRepositoryInterfa
     {
         return $this->query()->withTrashed()->where('slug', $slug)->exists();
     }
+
+    public function activeFamilies(): Collection
+    {
+        return $this->query()->whereNull('suspended_at')->orderBy('id')->get();
+    }
 }

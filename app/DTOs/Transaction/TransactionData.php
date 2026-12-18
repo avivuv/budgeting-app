@@ -37,6 +37,7 @@ class TransactionData extends Data
         public array $tags = [],
         public ?string $merchant = null,
         public ?int $receiptId = null,
+        public ?int $recurringRuleId = null,
     ) {}
 
     /**
@@ -89,6 +90,10 @@ class TransactionData extends Data
 
         if ($this->receiptId !== null) {
             $attributes['receipt_id'] = $this->receiptId;
+        }
+
+        if ($this->recurringRuleId !== null) {
+            $attributes['recurring_rule_id'] = $this->recurringRuleId;
         }
 
         return $attributes;

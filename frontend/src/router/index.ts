@@ -10,6 +10,7 @@ import { familyRoutes } from '@/modules/family';
 import { notificationRoutes } from '@/modules/notifications';
 import { onboardingRoutes } from '@/modules/onboarding';
 import { receiptRoutes } from '@/modules/receipts';
+import { recurringRoutes } from '@/modules/recurring';
 import { reportRoutes } from '@/modules/reports';
 import { savingRoutes } from '@/modules/savings';
 import { settingsRoutes } from '@/modules/settings';
@@ -37,6 +38,7 @@ const routes: RouteRecordRaw[] = [
     ...categoryRoutes,
     ...transactionRoutes,
     ...budgetRoutes,
+    ...recurringRoutes,
     ...savingRoutes,
     ...receiptRoutes,
     ...familyRoutes,

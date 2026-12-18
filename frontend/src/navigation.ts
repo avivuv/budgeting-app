@@ -5,6 +5,7 @@ import {
     LayoutGrid,
     PiggyBank,
     Plus,
+    Repeat,
     ScanLine,
     Settings,
     Target,
@@ -43,6 +44,11 @@ export const navigation: Navigation = {
             title: 'Budget',
             icon: PiggyBank,
             to: { name: 'budgets.index' },
+        },
+        {
+            title: 'Berulang',
+            icon: Repeat,
+            to: { name: 'recurring.index' },
         },
         {
             title: 'Tabungan',

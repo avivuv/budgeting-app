@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\V1\Family\MemberController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\Notification\NotificationController;
 use App\Http\Controllers\Api\V1\Receipt\ReceiptController;
+use App\Http\Controllers\Api\V1\Recurring\RecurringRuleController;
 use App\Http\Controllers\Api\V1\Report\ReportController;
 use App\Http\Controllers\Api\V1\Savings\SavingGoalController;
 use App\Http\Controllers\Api\V1\Transaction\TransactionController;
@@ -109,6 +110,7 @@ Route::prefix('v1')
             Route::get('receipts', [ReceiptController::class, 'index'])->name('receipts.index');
             Route::get('receipts/{receipt}', [ReceiptController::class, 'show'])->name('receipts.show');
             Route::get('receipts/{receipt}/image', [ReceiptController::class, 'image'])->name('receipts.image');
+            Route::get('recurring', [RecurringRuleController::class, 'index'])->name('recurring.index');
         });
 
         Route::middleware('abilities:write')->group(function () {
@@ -146,5 +148,11 @@ Route::prefix('v1')
             Route::patch('receipts/{receipt}', [ReceiptController::class, 'update'])->name('receipts.update');
             Route::post('receipts/{receipt}/confirm', [ReceiptController::class, 'confirm'])->name('receipts.confirm');
             Route::delete('receipts/{receipt}', [ReceiptController::class, 'destroy'])->name('receipts.destroy');
+
+            Route::post('recurring', [RecurringRuleController::class, 'store'])->name('recurring.store');
+            Route::put('recurring/{rule}', [RecurringRuleController::class, 'update'])->name('recurring.update');
+            Route::patch('recurring/{rule}/toggle', [RecurringRuleController::class, 'toggle'])->name('recurring.toggle');
+            Route::post('recurring/{rule}/pay', [RecurringRuleController::class, 'pay'])->name('recurring.pay');
+            Route::delete('recurring/{rule}', [RecurringRuleController::class, 'destroy'])->name('recurring.destroy');
         });
     });

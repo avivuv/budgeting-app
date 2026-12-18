@@ -60,3 +60,4 @@ Urutan mengikuti tahap M1–M2 di [18-api-first-migration.md](../18-api-first-mi
 | Onboarding                                           | [onboarding.md](onboarding.md)       | ✅ test hijau |
 | Notifikasi                                           | [notifications.md](notifications.md) | ✅ test hijau |
 | Profil, Keamanan & Token                             | [settings.md](settings.md)           | ✅ test hijau |
+| Transaksi Berulang & Pengingat                       | [recurring.md](recurring.md)         | ✅ test hijau |

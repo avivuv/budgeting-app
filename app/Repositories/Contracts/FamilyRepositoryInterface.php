@@ -48,4 +48,11 @@ interface FamilyRepositoryInterface extends BaseRepositoryInterface
     public function setCurrentFamily(User $user, ?Family $family): void;
 
     public function slugExists(string $slug): bool;
+
+    /**
+     * All non-suspended families (for scheduled background commands).
+     *
+     * @return Collection<int, Family>
+     */
+    public function activeFamilies(): Collection;
 }

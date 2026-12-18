@@ -33,13 +33,14 @@ class NotificationResource extends JsonResource
             /** @var int|null */
             'family_id' => isset($data['family_id']) ? (int) $data['family_id'] : null,
             /**
-             * What the notification points at; `budget_threshold` has both keys.
+             * What the notification points at.
              *
-             * @var array{budget_id?: int, period?: string}|null
+             * @var array{budget_id?: int, period?: string, recurring_rule_id?: int}|null
              */
             'subject' => array_filter([
                 'budget_id' => isset($data['budget_id']) ? (int) $data['budget_id'] : null,
                 'period' => isset($data['period']) ? (string) $data['period'] : null,
+                'recurring_rule_id' => isset($data['recurring_rule_id']) ? (int) $data['recurring_rule_id'] : null,
             ], fn (mixed $value): bool => $value !== null) ?: null,
             'read' => $this->read_at !== null,
             /** @var string|null */
