@@ -107,7 +107,7 @@ Detail & alasan: [18-api-first-migration.md](18-api-first-migration.md). Web Ine
 ## Fase 5 — Otomasi, Data & Super Admin
 
 - ✅ Transaksi berulang + pengingat tagihan (BR-G01…G04): `recurring_rules`, `RecurringScheduleCalculator`, `RecurringRuleService`, `RecurringSchedulerService` (`recurring:process` harian 06:00), API `/api/v1/recurring` (+ konfirmasi "Sudah dibayar" idempoten, jeda otomatis saat dompet/kategori arsip), dan SPA `modules/recurring`
-- ⬜ Ringkasan mingguan/bulanan terjadwal (email/web)
+- ✅ Ringkasan mingguan/bulanan terjadwal (email/web): `ScheduledSummaryService` (`summaries:send` harian 07:00, mingguan tiap Senin, bulanan tiap awal periode BR-D01, idempoten per periode), `ScheduledSummaryNotification` (database + email), API `GET/PATCH /api/v1/family/settings`, preferensi di halaman Anggota & link laporan dari notifikasi (`ScheduledSummaryTest` SUM-01…23)
 - ⬜ Export seluruh data keluarga & hapus keluarga/akun (BR-I08)
 - ⬜ Panel Super Admin (keluarga, kuota, suspend)
 - ⬜ Cleanup terjadwal (struk ditolak/kedaluwarsa, keluarga dihapus)

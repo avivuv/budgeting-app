@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\Auth\TokenController;
 use App\Http\Controllers\Api\V1\Budget\BudgetController;
 use App\Http\Controllers\Api\V1\Category\CategoryController;
 use App\Http\Controllers\Api\V1\Family\FamilyController;
+use App\Http\Controllers\Api\V1\Family\FamilySettingsController;
 use App\Http\Controllers\Api\V1\Family\InvitationController;
 use App\Http\Controllers\Api\V1\Family\MemberController;
 use App\Http\Controllers\Api\V1\MeController;
@@ -106,6 +107,7 @@ Route::prefix('v1')
             Route::get('budgets', [BudgetController::class, 'index'])->name('budgets.index');
             Route::get('savings', [SavingGoalController::class, 'index'])->name('savings.index');
             Route::get('members', [MemberController::class, 'index'])->name('members.index');
+            Route::get('family/settings', [FamilySettingsController::class, 'show'])->name('family.settings.show');
             Route::get('invitations', [InvitationController::class, 'index'])->name('invitations.index');
             Route::get('receipts', [ReceiptController::class, 'index'])->name('receipts.index');
             Route::get('receipts/{receipt}', [ReceiptController::class, 'show'])->name('receipts.show');
@@ -135,6 +137,7 @@ Route::prefix('v1')
             Route::delete('budgets/{budget}', [BudgetController::class, 'destroy'])->name('budgets.destroy');
 
             Route::patch('members/{member}', [MemberController::class, 'update'])->whereNumber('member')->name('members.update');
+            Route::patch('family/settings', [FamilySettingsController::class, 'update'])->name('family.settings.update');
             Route::delete('members/{member}', [MemberController::class, 'destroy'])->whereNumber('member')->name('members.destroy');
             Route::post('invitations', [InvitationController::class, 'store'])->name('invitations.store');
             Route::delete('invitations/{invitation}', [InvitationController::class, 'destroy'])->whereNumber('invitation')->name('invitations.destroy');

@@ -105,6 +105,36 @@ class FamilyService
         return $family;
     }
 
+    /**
+     * @return array{weekly_summary_enabled: bool, monthly_summary_enabled: bool}
+     */
+    public function summaryPreferences(Family $family): array
+    {
+        $settings = $family->settings ?? [];
+
+        return [
+            'weekly_summary_enabled' => (bool) ($settings['weekly_summary_enabled'] ?? true),
+            'monthly_summary_enabled' => (bool) ($settings['monthly_summary_enabled'] ?? true),
+        ];
+    }
+
+    /**
+     * @param  array<string, bool>  $preferences
+     * @return array{weekly_summary_enabled: bool, monthly_summary_enabled: bool}
+     */
+    public function updateSummaryPreferences(Family $family, array $preferences): array
+    {
+        $current = $family->settings ?? [];
+        $updated = [
+            ...$current,
+            ...array_intersect_key($preferences, array_flip(['weekly_summary_enabled', 'monthly_summary_enabled'])),
+        ];
+
+        $family = $this->families->update($family, ['settings' => $updated]);
+
+        return $this->summaryPreferences($family);
+    }
+
     private function seedDefaults(): void
     {
         foreach (config('budgeting.default_wallets', []) as $index => $wallet) {

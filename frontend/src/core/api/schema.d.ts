@@ -206,6 +206,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/family/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.family.settings.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["v1.family.settings.update"];
+        trace?: never;
+    };
     "/invitations/token/{token}": {
         parameters: {
             query?: never;
@@ -1268,6 +1284,11 @@ export interface components {
          * @enum {string}
          */
         FamilyRole: "owner" | "admin" | "member" | "viewer";
+        /** FamilySettingsRequest */
+        FamilySettingsRequest: {
+            weekly_summary_enabled?: boolean;
+            monthly_summary_enabled?: boolean;
+        };
         /**
          * ForgotPasswordRequest
          * @description Ask for a password reset link. See docs/api-contracts/auth.md.
@@ -1396,6 +1417,8 @@ export interface components {
                 budget_id?: number;
                 period?: string;
                 recurring_rule_id?: number;
+                from?: string;
+                to?: string;
             } | null;
             read: boolean;
             created_at: string | null;
@@ -2367,6 +2390,81 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "v1.family.settings.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            weekly_summary_enabled: boolean;
+                            monthly_summary_enabled: boolean;
+                        };
+                        meta: {
+                            can_manage: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "v1.family.settings.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["FamilySettingsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "Pengaturan keluarga disimpan.";
+                        data: {
+                            weekly_summary_enabled: boolean;
+                            monthly_summary_enabled: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example Kamu tidak punya akses untuk aksi ini.
+                         */
+                        message: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
         };
     };
     "v1.invitations.token.show": {

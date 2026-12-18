@@ -21,13 +21,15 @@ import { Skeleton } from '@/core/components/ui/skeleton';
 import { useSession } from '@/core/stores/session';
 import {
     useChangeRole,
+    useFamilySettings,
     useInvitations,
     useLeaveFamily,
     useMemberList,
     useRemoveMember,
     useRevokeInvitation,
+    useUpdateFamilySettings,
 } from '../api';
-import type { Member, Role } from '../api';
+import type { FamilySummarySettings, Member, Role } from '../api';
 import InviteForm from '../components/InviteForm.vue';
 
 const session = useSession();
@@ -107,6 +109,24 @@ async function revokeInvitation(id: number): Promise<void> {
     try {
         await revoke.mutateAsync(id);
         toast.success('Undangan dibatalkan.');
+    } catch (error) {
+        toastError(error);
+    }
+}
+
+const familySettings = useFamilySettings();
+const updateSettings = useUpdateFamilySettings();
+const canManageSettings = computed(
+    () => familySettings.data.value?.meta.can_manage ?? false,
+);
+
+async function toggleSummarySetting(
+    key: keyof FamilySummarySettings,
+    value: boolean,
+): Promise<void> {
+    try {
+        const res = await updateSettings.mutateAsync({ [key]: value });
+        toast.success(res.message);
     } catch (error) {
         toastError(error);
     }
@@ -249,6 +269,63 @@ async function revokeInvitation(id: number): Promise<void> {
                             <Trash2 class="size-4" />
                         </Button>
                     </div>
+                </CardContent>
+            </Card>
+
+            <Card v-if="familySettings.data.value">
+                <CardHeader>
+                    <CardTitle class="text-base">Ringkasan terjadwal</CardTitle>
+                    <CardDescription>
+                        Kirim ringkasan arus kas ke email & notifikasi anggota.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent class="flex flex-col gap-3 text-sm">
+                    <label
+                        class="flex cursor-pointer items-center justify-between gap-2"
+                    >
+                        <span>Ringkasan mingguan (Senin)</span>
+                        <input
+                            type="checkbox"
+                            class="accent-primary size-4"
+                            :checked="
+                                familySettings.data.value.data
+                                    .weekly_summary_enabled
+                            "
+                            :disabled="
+                                !canManageSettings ||
+                                updateSettings.isPending.value
+                            "
+                            @change="
+                                toggleSummarySetting(
+                                    'weekly_summary_enabled',
+                                    ($event.target as HTMLInputElement).checked,
+                                )
+                            "
+                        />
+                    </label>
+                    <label
+                        class="flex cursor-pointer items-center justify-between gap-2"
+                    >
+                        <span>Ringkasan bulanan (awal periode)</span>
+                        <input
+                            type="checkbox"
+                            class="accent-primary size-4"
+                            :checked="
+                                familySettings.data.value.data
+                                    .monthly_summary_enabled
+                            "
+                            :disabled="
+                                !canManageSettings ||
+                                updateSettings.isPending.value
+                            "
+                            @change="
+                                toggleSummarySetting(
+                                    'monthly_summary_enabled',
+                                    ($event.target as HTMLInputElement).checked,
+                                )
+                            "
+                        />
+                    </label>
                 </CardContent>
             </Card>
 

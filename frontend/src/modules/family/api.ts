@@ -123,6 +123,38 @@ export function useInvitationPreview(token: MaybeRefOrGetter<string>) {
     });
 }
 
+export type FamilySummarySettings = {
+    weekly_summary_enabled: boolean;
+    monthly_summary_enabled: boolean;
+};
+
+export function useFamilySettings() {
+    const session = useSession();
+
+    return useQuery({
+        queryKey: computed(() => ['family-settings', session.currentFamilyId]),
+        queryFn: () =>
+            api.get<{
+                data: FamilySummarySettings;
+                meta: { can_manage: boolean };
+            }>('/family/settings'),
+        enabled: computed(() => session.currentFamilyId !== null),
+    });
+}
+
+export function useUpdateFamilySettings() {
+    const invalidate = useInvalidate();
+
+    return useMutation({
+        mutationFn: (input: Partial<FamilySummarySettings>) =>
+            api.patch<{ message: string; data: FamilySummarySettings }>(
+                '/family/settings',
+                input,
+            ),
+        onSuccess: () => invalidate(['family-settings']),
+    });
+}
+
 export function useAcceptInvitation() {
     return useMutation({
         mutationFn: (token: string) =>

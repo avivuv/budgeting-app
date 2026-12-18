@@ -19,3 +19,7 @@ Schedule::command('receipts:expire')->hourly()->onOneServer();
 // Process due recurring transactions and send bill reminders daily (BR-G01..G04).
 
 Schedule::command('recurring:process')->dailyAt('06:00')->onOneServer();
+
+// Send weekly (Monday) and monthly (period start) summary digests.
+
+Schedule::command('summaries:send')->dailyAt('07:00')->onOneServer();

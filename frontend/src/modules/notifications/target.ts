@@ -26,5 +26,20 @@ export function notificationTarget(
         return { name: 'recurring.index' };
     }
 
+    if (
+        (notification.kind === 'weekly_summary' ||
+            notification.kind === 'monthly_summary') &&
+        notification.subject?.from &&
+        notification.subject?.to
+    ) {
+        return {
+            name: 'reports.index',
+            query: {
+                from: notification.subject.from,
+                to: notification.subject.to,
+            },
+        };
+    }
+
     return null;
 }
