@@ -28,6 +28,8 @@ class SetCurrentFamily
      */
     public function handle(Request $request, Closure $next, ?string $mode = null): Response
     {
+        // Optional routes must not inherit the previous request/job's tenant.
+        $this->tenant->forget();
         /** @var User $user */
         $user = $request->user();
 

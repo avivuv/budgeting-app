@@ -31,6 +31,10 @@ use Laravel\Sanctum\HasApiTokens;
  * @property Appearance $appearance
  * @property int|null $current_family_id
  * @property bool $is_super_admin
+ * @property int|null $telegram_user_id
+ * @property int|null $telegram_chat_id
+ * @property int|null $telegram_default_family_id
+ * @property bool $telegram_notifications_enabled
  * @property-read FamilyMember|null $membership pivot when loaded through Family::members()
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -50,6 +54,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     protected $attributes = [
         'appearance' => 'system',
         'is_super_admin' => false,
+        'telegram_notifications_enabled' => true,
     ];
 
     /**
@@ -60,6 +65,9 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     protected function casts(): array
     {
         return [
+            'telegram_user_id' => 'integer',
+            'telegram_chat_id' => 'integer',
+            'telegram_notifications_enabled' => 'boolean',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',

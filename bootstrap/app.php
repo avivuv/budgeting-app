@@ -25,6 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // The web SPA logs in with the session cookie on /api (Sanctum stateful domains).
         $middleware->statefulApi();
+        $middleware->validateCsrfTokens(except: ['telegram/webhook']);
 
         $middleware->alias([
             'session.client' => EnsureSessionClient::class,
@@ -38,7 +39,7 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+            fn (Request $request) => $request->is('api/*', 'telegram/webhook') || $request->expectsJson(),
         );
 
         // REST API: Indonesian error bodies, business rules carry their rule id.

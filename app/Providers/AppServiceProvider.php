@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Jobs\SendTelegramMessageJob;
 use App\Models\User;
 use App\Services\Family\FamilyService;
 use App\Services\Receipt\Parsers\FakeReceiptParser;
@@ -77,6 +78,8 @@ class AppServiceProvider extends ServiceProvider
 
         // ProcessReceiptJob: stay under the AI provider's free-tier rate (docs/06 §5.1).
         RateLimiter::for('receipts', fn () => Limit::perMinute(max(1, (int) config('receipt.rate_per_minute'))));
+        RateLimiter::for('telegram-global', fn () => Limit::perSecond(25)->by('telegram-global'));
+        RateLimiter::for('telegram-chat', fn (SendTelegramMessageJob $job) => Limit::perMinute($job->chatId < 0 ? 20 : 60)->by('telegram-chat:'.$job->chatId));
     }
 
     /**

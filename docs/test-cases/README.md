@@ -1,5 +1,7 @@
 # Test Case per Fitur
 
+Fase 6: [Telegram](telegram.md) (TG-01…22), HTTP fake tanpa mengirim pesan ke pengguna asli.
+
 Fase 5: [Super Admin](admin.md) (ADM-01…08) · [Cleanup terjadwal](cleanup.md) (CLN-01…05).
 
 Test API ditulis **per fitur, berdasarkan skenario**, seolah-olah orang sedang memakai aplikasi: login sebagai user tertentu → isi form → simpan → lihat hasilnya. Bukan test per field.

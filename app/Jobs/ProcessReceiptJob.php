@@ -7,6 +7,7 @@ namespace App\Jobs;
 use App\Exceptions\Receipt\ReceiptParserException;
 use App\Models\Receipt;
 use App\Services\Receipt\ReceiptService;
+use App\Services\Telegram\TelegramReceiptService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\Middleware\RateLimited;
@@ -44,10 +45,11 @@ class ProcessReceiptJob implements ShouldQueue
         return [new RateLimited('receipts')];
     }
 
-    public function handle(ReceiptService $receipts): void
+    public function handle(ReceiptService $receipts, TelegramReceiptService $telegram): void
     {
         try {
             $receipts->forQueued($this->familyId, $this->receiptId, fn (Receipt $receipt): Receipt => $receipts->process($receipt));
+            $telegram->ready($this->familyId, $this->receiptId);
         } catch (ReceiptParserException $e) {
             // The provider asked us to slow down: try again later without using a try.
             if ($e->rateLimited && $this->job !== null) {
@@ -70,5 +72,6 @@ class ProcessReceiptJob implements ShouldQueue
             $this->receiptId,
             fn (Receipt $receipt): Receipt => app(ReceiptService::class)->markFailed($receipt, $exception?->getMessage() ?? 'unknown error'),
         );
+        app(TelegramReceiptService::class)->ready($this->familyId, $this->receiptId);
     }
 }

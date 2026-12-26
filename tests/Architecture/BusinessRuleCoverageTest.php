@@ -8,10 +8,7 @@ use Illuminate\Support\Facades\File;
 | listed as pending; the list must shrink as those phases are built.
 */
 
-const PENDING_BUSINESS_RULES = [
-    // Phase 6 — Telegram bot
-    'BR-B10', 'BR-J01', 'BR-J02', 'BR-J03', 'BR-J04', 'BR-J05', 'BR-J06', 'BR-J07', 'BR-J08', 'BR-J09', 'BR-J10',
-];
+const PENDING_BUSINESS_RULES = [];
 
 function documentedBusinessRules(): array
 {

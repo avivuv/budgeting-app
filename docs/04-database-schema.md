@@ -186,6 +186,8 @@ Index: `(family_id, subject_type, subject_id)`, `(family_id, created_at)`, `crea
 
 ## 3. Tabel Bawaan Laravel
 
+Fase 6 (`2026_12_26_000001_create_telegram_tables`): akun menambah `telegram_user_id` unik, `telegram_chat_id`, `telegram_default_family_id` nullable, dan `telegram_notifications_enabled`. `telegram_chats` berisi grup tenant dengan `family_id` dan `chat_id` unik. `telegram_link_codes` adalah kredensial global (hash, user, purpose, `target_family_id`, expires_at). `telegram_updates` menyimpan envelope terenkripsi dan processed_at, unik bot/update_id. `telegram_drafts` memakai scope keluarga, payload, pembuat, chat/message, receipt/transaction, status dan expiry. `telegram_outbox` menyimpan envelope pengiriman terenkripsi dengan `target_family_id`/`target_user_id`, delivery_key unik dan penanda selesai. Referensi `target_*` untuk routing global; tenant diresolusi dan keanggotaan diperiksa sebelum TenantContext dipasang. Envelope tidak diekspos lewat API pengaturan.
+
 `sessions, cache, jobs, failed_jobs, job_batches, password_reset_tokens, notifications`.
 
 ## 4. Urutan Migration

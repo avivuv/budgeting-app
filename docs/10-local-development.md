@@ -123,6 +123,8 @@ Semua email aplikasi (verifikasi akun, reset password, undangan, notifikasi) dik
 
 ## 7. Telegram (Fase 6)
 
+Panduan implementasi, worker, perpindahan polling/webhook, dan smoke test: [19 — Telegram Operations](19-telegram-operations.md).
+
 ```bash
 php artisan telegram:poll                                  # mode polling (bot dev)
 ngrok http --host-header=budgeting-app.test 80             # mode webhook

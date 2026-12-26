@@ -114,16 +114,19 @@ Detail & alasan: [18-api-first-migration.md](18-api-first-migration.md). Web Ine
 
 ## Fase 6 — Telegram Bot
 
+Implementasi lokal selesai dan diuji dengan HTTP fake. Aktivasi bot asli dan uji pemakaian tetap memerlukan pemilik akun; lihat [Telegram Operations](19-telegram-operations.md).
+
 - ⬜ Buat 2 bot (dev & production), konfigurasi `@BotFather`
-- ⬜ Webhook + polling, `VerifyTelegramSecret`, dedupe `update_id` → `ProcessTelegramUpdateJob` (BR-J08)
-- ⬜ Linking akun pribadi (deep link + QR) & grup (`/hubungkan`), `telegram_default_family_id` (BR-J09)
-- ⬜ `TelegramContext` resolution
-- ⬜ Input teks (pakai `TransactionParser` dari Fase 2) + preview + inline keyboard + konfirmasi idempoten
-- ⬜ Koreksi lewat reply (BR-J10)
-- ⬜ Struk/bukti transaksi via foto & dokumen (pakai `ReceiptService` dari Fase 4)
-- ⬜ Perintah: `/c`, `/saldo`, `/hariini`, `/minggu`, `/bulan`, `/budget`, `/terakhir`, `/undo`, `/laporan`, `/keluarga`, `/bantuan`
-- ⬜ Perilaku grup (mention/reply/`/c`, tombol hanya untuk pengirim)
-- ⬜ `TelegramChannel` untuk notifikasi yang sudah ada (budget, pengingat, ringkasan)
+- ✅ Webhook + polling, `VerifyTelegramSecret`, dedupe bot/update_id → `ProcessTelegramUpdateJob` (BR-J08), envelope terenkripsi, row lock dan outbox sesudah commit; command set/delete webhook dan cleanup retensi.
+- ✅ Linking akun pribadi (deep link + QR lokal) & grup (`/hubungkan`), API dan SPA Pengaturan Telegram, kode hash 15 menit sekali pakai, `telegram_default_family_id` terpisah dari web (BR-J09).
+- ✅ Resolusi `TelegramContextService`: pengirim terhubung, binding grup, keanggotaan, keluarga aktif, penolakan suspend dan izin tulis; context/aktor audit dipulihkan sesudah tiap job.
+- ✅ Input teks (parser Fase 2), multi-baris, preview, pilihan kategori/dompet/tanggal, auto-save teks lengkap, konfirmasi idempoten dan tombol hapus.
+- ✅ Koreksi reply sebelum/sesudah simpan (BR-J10), melalui service dan policy yang sama, mempertahankan field yang lebih baru dari web.
+- ✅ Struk/foto/dokumen via `ReceiptService`, unduh terbatas dari Telegram, preview sesudah AI siap, koreksi lewat reply/web, konfirmasi total/pecah idempoten; struk tidak pernah auto-save.
+- ✅ Perintah `/c`, `/saldo`, `/hariini`, `/minggu`, `/bulan`, `/budget`, `/terakhir`, `/undo`, `/laporan`, `/keluarga`, `/bantuan`; PDF lewat service export, undo milik pengirim ≤24 jam.
+- ✅ Perilaku grup (mention/reply/`/c`, tombol hanya untuk pengirim), pembatasan saldo grup, dan penonaktifan binding saat bot dikeluarkan/diblokir.
+- ✅ `TelegramChannel` untuk budget, recurring, ringkasan; dedupe notifikasi grup, pemeriksaan ulang hak penerima saat delivery, rate limit global/per-chat, retry_after dan penghentian penolakan permanen.
+- ⬜ Smoke test dengan bot dev asli, token dan secret milik pengguna; checklist di dokumen operasi.
 
 ## Nanti
 

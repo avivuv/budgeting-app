@@ -138,7 +138,10 @@ class ReceiptService
             throw $e;
         }
 
-        ProcessReceiptJob::dispatch($this->tenant->id(), $receipt->id);
+        $job = ProcessReceiptJob::dispatch($this->tenant->id(), $receipt->id);
+        if ($telegramChatId !== null) {
+            $job->afterCommit();
+        }
 
         return $receipt;
     }

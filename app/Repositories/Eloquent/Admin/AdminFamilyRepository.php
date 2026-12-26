@@ -76,6 +76,7 @@ class AdminFamilyRepository implements AdminFamilyRepositoryInterface
     {
         // Delete dependants first: wallets/categories have restrictive foreign keys.
         // Every cross-tenant query is restricted to this expired family.
+        DB::table('telegram_drafts')->where('family_id', $family->id)->delete();
         DB::table('transactions')->where('family_id', $family->id)->delete();
         DB::table('recurring_rules')->where('family_id', $family->id)->delete();
         DB::table('receipts')->where('family_id', $family->id)->delete();

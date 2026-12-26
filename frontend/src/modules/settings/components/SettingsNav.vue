@@ -6,6 +6,7 @@ const pages = [
     { name: 'settings.profile', title: 'Profil' },
     { name: 'settings.security', title: 'Keamanan' },
     { name: 'settings.api-tokens', title: 'Token API' },
+    { name: 'settings.telegram', title: 'Telegram' },
 ] as const;
 </script>
 

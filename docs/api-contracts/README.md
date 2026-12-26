@@ -1,5 +1,7 @@
 # API Contract per Fitur
 
+Fase 6: [Telegram](telegram.md) · [Skenario Telegram](../test-cases/telegram.md) · [Aktivasi dan smoke test](../19-telegram-operations.md).
+
 Fase 5: [Super Admin](admin.md) · [Skenario admin](../test-cases/admin.md) · [Cleanup terjadwal](../test-cases/cleanup.md).
 
 Kontrak = **janji bentuk request & response** setiap endpoint, ditulis per fitur sebelum/bersamaan dengan implementasi. Dipakai oleh:

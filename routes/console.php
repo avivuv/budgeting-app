@@ -14,6 +14,7 @@ Schedule::command('backup:run')->dailyAt('02:00')->onOneServer();
 
 // BR-I08: permanently delete families after the full 30-day retention window.
 Schedule::command('families:purge')->dailyAt('03:00')->onOneServer()->withoutOverlapping();
+Schedule::command('telegram:cleanup')->hourly()->onOneServer()->withoutOverlapping();
 
 // Receipt drafts expire after 24 hours; stale files are deleted after 7 days (BR-H10).
 

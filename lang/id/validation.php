@@ -171,6 +171,10 @@ return [
     ],
 
     'attributes' => [
+        'purpose' => 'tujuan koneksi',
+        'notifications_enabled' => 'notifikasi pribadi',
+        'auto_save' => 'simpan otomatis',
+        'group_show_balance' => 'tampilan saldo grup',
         'receipt_quota_monthly' => 'kuota scan bulanan',
         'suspended' => 'status penangguhan',
         'name' => 'nama',

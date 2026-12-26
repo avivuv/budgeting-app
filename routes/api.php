@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\V1\Receipt\ReceiptController;
 use App\Http\Controllers\Api\V1\Recurring\RecurringRuleController;
 use App\Http\Controllers\Api\V1\Report\ReportController;
 use App\Http\Controllers\Api\V1\Savings\SavingGoalController;
+use App\Http\Controllers\Api\V1\Telegram\TelegramSettingsController;
 use App\Http\Controllers\Api\V1\Transaction\TransactionController;
 use App\Http\Controllers\Api\V1\Wallet\WalletController;
 use App\Http\Middleware\EnsureIdempotency;
@@ -66,6 +67,17 @@ Route::prefix('v1/admin')->name('api.v1.admin.')
     });
 
 // Profile of the signed-in user; works before the user has a family.
+Route::prefix('v1/telegram')->name('api.v1.telegram.')
+    ->middleware(['auth:sanctum', 'family:optional', 'throttle:api', EnsureIdempotency::class.':user'])
+    ->group(function () {
+        $controller = TelegramSettingsController::class;
+        Route::get('/', [$controller, 'show'])->middleware('abilities:read')->name('show');
+        Route::post('link', [$controller, 'store'])->middleware('abilities:write')->name('link');
+        Route::patch('/', [$controller, 'update'])->middleware('abilities:write')->name('update');
+        Route::delete('link', [$controller, 'destroy'])->middleware('abilities:write')->name('unlink');
+        Route::delete('groups/{group}', [$controller, 'destroyGroup'])->whereNumber('group')->middleware('abilities:write')->name('groups.destroy');
+    });
+
 Route::get('v1/me', MeController::class)
     ->middleware(['auth:sanctum', 'family:optional', 'throttle:api', 'abilities:read'])
     ->name('api.v1.me');

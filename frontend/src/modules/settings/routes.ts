@@ -5,6 +5,12 @@ import type { RouteRecordRaw } from 'vue-router';
  * the profile is reachable before the email is verified (to fix a typo).
  */
 export const settingsRoutes: RouteRecordRaw[] = [
+    {
+        path: '/settings/telegram',
+        name: 'settings.telegram',
+        component: () => import('./pages/Telegram.vue'),
+        meta: { title: 'Telegram', family: false },
+    },
     { path: '/settings', redirect: { name: 'settings.profile' } },
     {
         path: '/settings/profile',

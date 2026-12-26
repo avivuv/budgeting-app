@@ -130,6 +130,8 @@ Masing-masing membawa `keywords` awal (mis. Transportasi: `bensin, pertalite, pe
 
 ## 7. Testing Isolasi (wajib)
 
+Telegram memakai `TelegramRepository::resolveChat/resolveDraft/resolveReply` untuk mengetahui keluarga sebelum scope dipasang; callback/reply memeriksa pengirim dan chat, kemudian keanggotaan/status keluarga diperiksa ulang oleh `TelegramContextService`. Keluarga default Telegram tidak memakai `current_family_id` web. Kredensial/envelope global menggunakan `target_family_id` sebagai referensi routing; data draft dan grup memakai `BelongsToFamily`. Pengiriman tertunda memeriksa ulang penerima dan binding. Middleware keluarga mengosongkan context lama sebelum resolusi agar route optional tidak mewarisi tenant sebelumnya.
+
 - Test untuk setiap repository: data keluarga A tidak muncul saat context = keluarga B.
 - Test endpoint: akses ID milik keluarga lain → 404.
 - Test bot: chat grup keluarga A tidak bisa menulis ke keluarga B.

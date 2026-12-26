@@ -932,6 +932,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/telegram": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.telegram.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["v1.telegram.update"];
+        trace?: never;
+    };
+    "/telegram/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.telegram.link"];
+        delete: operations["v1.telegram.unlink"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/telegram/groups/{group}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["v1.telegram.groups.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/token": {
         parameters: {
             query?: never;
@@ -1711,6 +1759,44 @@ export interface components {
             formatted: string;
             previous: number;
             change: number | null;
+        };
+        /** TelegramGroupResource */
+        TelegramGroupResource: {
+            id: number;
+            chat_id: number;
+            title: string;
+            is_active: boolean;
+        };
+        /** TelegramLinkRequest */
+        TelegramLinkRequest: {
+            /** @enum {string} */
+            purpose: "private" | "group";
+        };
+        /** TelegramLinkResource */
+        TelegramLinkResource: {
+            code: string;
+            expires_at: string;
+            url: string | null;
+            qr_svg: string | null;
+        };
+        /** TelegramSettingsRequest */
+        TelegramSettingsRequest: {
+            notifications_enabled?: boolean;
+            auto_save?: boolean;
+            group_show_balance?: boolean;
+        };
+        /** TelegramSettingsResource */
+        TelegramSettingsResource: {
+            configured: boolean;
+            bot_username: string;
+            linked: boolean;
+            telegram_user_id: number | null;
+            notifications_enabled: boolean;
+            default_family_id: number | null;
+            can_manage: boolean;
+            auto_save: boolean;
+            group_show_balance: boolean;
+            groups: components["schemas"]["TelegramGroupResource"][];
         };
         /** ToggleRecurringRuleRequest */
         ToggleRecurringRuleRequest: {
@@ -4248,6 +4334,125 @@ export interface operations {
             query?: never;
             header?: never;
             path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "v1.telegram.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `TelegramSettingsResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TelegramSettingsResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "v1.telegram.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TelegramSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description `TelegramSettingsResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TelegramSettingsResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.telegram.link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TelegramLinkRequest"];
+            };
+        };
+        responses: {
+            /** @description `TelegramLinkResource` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TelegramLinkResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.telegram.unlink": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "v1.telegram.groups.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group: number;
+            };
             cookie?: never;
         };
         requestBody?: never;

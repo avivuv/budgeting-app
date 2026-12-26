@@ -32,6 +32,9 @@ export const e2eEnv: Record<string, string> = {
     // loaded each takes ~0.6s and the ten dashboard widgets miss the 5s
     // assertions. The E2E server never needs a debugger.
     XDEBUG_MODE: 'off',
+    TELEGRAM_BOT_TOKEN: '123456:e2e-fake-token',
+    TELEGRAM_BOT_USERNAME: 'BudgetTestBot',
+    TELEGRAM_WEBHOOK_SECRET: 'e2e-test-secret',
 };
 
 export const DEMO = {

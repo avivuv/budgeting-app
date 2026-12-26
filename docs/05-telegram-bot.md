@@ -4,6 +4,8 @@
 
 ## 1. Mode Operasi
 
+Detail implementasi dan penyesuaian penyimpanan: [kontrak Telegram](api-contracts/telegram.md). Dedupe update dan draft memakai database + row lock, dengan outbox setelah commit, menggantikan cache-only/pull pada rancangan awal agar retry worker tidak kehilangan konfirmasi. Private chat disimpan pada akun; `telegram_chats` khusus grup. Kode global memakai `target_family_id` (referensi tujuan, bukan data tenant), dan disimpan dalam bentuk hash. Mapping draft yang sudah tersimpan dipertahankan untuk koreksi reply.
+
 | Mode        | Kapan                                 | Perintah                                  |
 | ----------- | ------------------------------------- | ----------------------------------------- |
 | **Polling** | Development cepat tanpa ngrok         | `php artisan telegram:poll`               |
@@ -15,10 +17,11 @@ Webhook: `POST /telegram/webhook`, diverifikasi header `X-Telegram-Bot-Api-Secre
 
 ```
 WebhookController
-  1. Cache::add("tg:update:{update_id}", 1, 24h)  → false? sudah diproses → return 200
-  2. dispatch ProcessTelegramUpdateJob(update)     (queue: telegram)
-  3. return 200 segera                            (Telegram tidak mengirim ulang)
-ProcessTelegramUpdateJob → TelegramBot::handle(update)
+  1. Simpan telegram_updates terenkripsi, unik bot/update_id
+  2. dispatch ProcessTelegramUpdateJob(row_id) sesudah commit (queue: telegram)
+  3. return 200 segera; update selesai yang diulang tidak mengulang efek bisnis
+ProcessTelegramUpdateJob → TelegramUpdateService → TelegramBotService (row lock + transaksi)
+Balasan → telegram_outbox → SendTelegramMessageJob setelah commit
 ```
 
 Mode polling memakai jalur yang sama (`telegram:poll` → dedupe → job), sehingga perilaku dev = production.
@@ -36,9 +39,9 @@ Setup bot di @BotFather:
 
 ### 2.1 Chat pribadi
 
-1. Web: _Pengaturan → Telegram → Hubungkan_ → `TelegramLinkService::createCode(user, 'private')`.
+1. Web: _Pengaturan → Telegram → Hubungkan_ → `TelegramLinkService::create(user, 'private')`.
 2. Tampilkan tombol deep link `https://t.me/<bot>?start=<code>` + QR.
-3. Bot menerima `/start <code>` → validasi → simpan `users.telegram_user_id` + `telegram_chats` (type `private`).
+3. Bot menerima `/start <code>` → validasi → simpan `users.telegram_user_id`, `telegram_chat_id`, dan default keluarga private. `telegram_chats` khusus binding grup.
 4. Bot membalas sambutan + contoh input.
 
 Jika user `/start` tanpa kode / belum terhubung → bot membalas link login web.
@@ -64,7 +67,7 @@ cek: user anggota family, family tidak suspended, role ≠ viewer untuk input
 
 ## 3. Parser Input Teks
 
-`App\Telegram\Parsers\TransactionParser` → menghasilkan `ParsedTransactionData` (bisa sebagian kosong).
+`App\Services\Transaction\TransactionParser` → menghasilkan `ParsedTransactionData` (bisa sebagian kosong), parser yang sama dengan web.
 
 ### 3.1 Aturan
 
@@ -97,7 +100,7 @@ makan siang 35rb @gopay
 
 ### 3.3 Konfirmasi
 
-Draft disimpan di cache `tg:draft:{uuid}` (TTL 10 menit). Preview:
+Draft disimpan di `telegram_drafts` (expiry 10 menit). Preview:
 
 ```
 💸 Pengeluaran · Rp 50.000
@@ -110,7 +113,7 @@ Setting keluarga `telegram.auto_save = true` → langsung simpan bila parser yak
 
 Callback data format: `<action>:<draftId>[:<value>]` (≤ 64 byte), mis. `cat:9f3a:12`.
 
-**Idempotensi konfirmasi (BR-B13):** `confirm` mengambil draft dengan `Cache::pull()` (atomik). Tekan dua kali → pull kedua mendapat `null` → bot menjawab "Sudah tersimpan" tanpa membuat transaksi baru. Tombol di pesan lama dihapus (`editMessageReplyMarkup`) setelah tersimpan.
+**Idempotensi konfirmasi (BR-B13):** update dan draft dikunci dalam transaksi. Perubahan status draft serta transaksi keuangan di-commit bersama. Konfirmasi berulang membaca status tersimpan dan menjawab "Sudah tersimpan"; pilihan edit draft diganti tombol hapus transaksi. Mapping pesan dipertahankan untuk koreksi reply. Pesan keluar diproses lewat outbox setelah commit.
 
 ### 3.4 Koreksi lewat reply (BR-J10)
 
@@ -156,6 +159,8 @@ Perubahan pada transaksi yang sudah tersimpan memanggil `TransactionService::upd
 
 ## 6. Notifikasi Keluar
 
+Jadwal implementasi mengikuti Fase 5: recurring diproses 06:00, ringkasan mingguan setiap Senin 07:00 dan bulanan di awal periode 07:00. Channel Telegram ditambahkan pada notifikasi yang sama, sehingga tidak ada jadwal ringkasan kedua yang menduplikasi email/web. Ringkasan PDF dapat diminta lewat `/laporan`. Tabel berikut adalah rancangan notifikasi lanjutan; notifikasi setiap transaksi dan ringkasan harian masih opsi pengembangan, bukan bagian channel Fase 6 yang aktif.
+
 | Notifikasi                  | Pemicu                                       | Tujuan                        |
 | --------------------------- | -------------------------------------------- | ----------------------------- |
 | Budget 80% / 100%           | `TransactionCreated` → `CheckBudgetListener` | grup (jika ada) + owner/admin |
@@ -168,6 +173,8 @@ Perubahan pada transaksi yang sudah tersimpan memanggil `TransactionService::upd
 Notifikasi memakai Laravel Notification dengan channel `database` + `mail` (sudah ada sebelum bot) dan `TelegramChannel` (ditambahkan di fase bot). Pesan Telegram dikirim via `SendTelegramMessageJob` (queue `telegram`) dengan rate limit Telegram (≈30 pesan/detik global, 20/menit per grup) memakai `RateLimiter`.
 
 ## 7. Struktur Kode
+
+Implementasi terkini memakai `app/Services/Telegram/{TelegramBotService,TelegramContextService,TelegramLinkService,TelegramDraftService,TelegramDraftOptionsService,TelegramReceiptService,TelegramCommandService,TelegramDeliveryService,TelegramUpdateService,TelegramPollingService,TelegramNotificationService}`, `app/Clients/Telegram`, repository `TelegramRepository`, serta jobs inbound/outbound. Pohon berikut adalah rancangan awal handler; logikanya kini dipisah menjadi service di atas agar mengikuti arsitektur proyek.
 
 ```
 app/Telegram/

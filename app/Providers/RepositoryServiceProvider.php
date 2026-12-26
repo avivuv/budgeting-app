@@ -14,6 +14,7 @@ use App\Repositories\Contracts\ReceiptRepositoryInterface;
 use App\Repositories\Contracts\RecurringRuleRepositoryInterface;
 use App\Repositories\Contracts\SavingGoalRepositoryInterface;
 use App\Repositories\Contracts\TagRepositoryInterface;
+use App\Repositories\Contracts\TelegramRepositoryInterface;
 use App\Repositories\Contracts\TransactionRepositoryInterface;
 use App\Repositories\Contracts\UsageLogRepositoryInterface;
 use App\Repositories\Contracts\UserRepositoryInterface;
@@ -28,6 +29,7 @@ use App\Repositories\Eloquent\ReceiptRepository;
 use App\Repositories\Eloquent\RecurringRuleRepository;
 use App\Repositories\Eloquent\SavingGoalRepository;
 use App\Repositories\Eloquent\TagRepository;
+use App\Repositories\Eloquent\TelegramRepository;
 use App\Repositories\Eloquent\TransactionRepository;
 use App\Repositories\Eloquent\UsageLogRepository;
 use App\Repositories\Eloquent\UserRepository;
@@ -42,6 +44,7 @@ class RepositoryServiceProvider extends ServiceProvider
      * @var array<class-string, class-string>
      */
     public array $bindings = [
+        TelegramRepositoryInterface::class => TelegramRepository::class,
         AdminFamilyRepositoryInterface::class => AdminFamilyRepository::class,
         UserRepositoryInterface::class => UserRepository::class,
         FamilyRepositoryInterface::class => FamilyRepository::class,

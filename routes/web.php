@@ -1,8 +1,13 @@
 <?php
 
+use App\Http\Controllers\Telegram\WebhookController;
 use App\Http\Controllers\Web\SpaController;
+use App\Http\Middleware\VerifyTelegramSecret;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+Route::post('telegram/webhook', WebhookController::class)
+    ->middleware(VerifyTelegramSecret::class)->name('telegram.webhook');
 
 /*
  * The backend is a REST API (/api/v1, routes/api.php); every page is the web

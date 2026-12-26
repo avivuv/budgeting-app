@@ -47,4 +47,6 @@ Aplikasi pencatatan keuangan keluarga multi-tenant. Input transaksi cukup lewat 
 
 ## Quick Start
 
+Integrasi Telegram sudah tersedia; konfigurasi bot, worker, polling/webhook, dan uji nyata: [Telegram Operations](docs/19-telegram-operations.md).
+
 Lihat [docs/10-local-development.md](docs/10-local-development.md).

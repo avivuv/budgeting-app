@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'unavailable' => 'Bot Telegram belum dikonfigurasi.',
+    'link_first' => 'Hubungkan akun Telegram melalui Pengaturan → Telegram di web terlebih dahulu.',
+    'invalid_code' => 'Kode tidak valid, sudah dipakai, atau sudah kedaluwarsa. Buat kode baru di web.',
+    'already_linked' => 'Akun Telegram atau grup ini sudah terhubung. Putuskan koneksi lama melalui web terlebih dahulu.',
+    'forbidden' => 'Kamu tidak memiliki izin untuk aksi ini.',
+    'no_family' => 'Keluarga tidak tersedia atau sedang ditangguhkan. Pilih keluarga lain melalui /keluarga.',
+    'expired' => 'Draft sudah kedaluwarsa atau tidak tersedia. Kirim ulang transaksi untuk membuat draft baru.',
+    'saved' => 'Sudah tersimpan.',
+    'cancelled' => 'Draft dibatalkan.',
+    'linked' => 'Akun berhasil terhubung. Kirim bensin 50rb atau /bantuan untuk mulai.',
+    'group_linked' => 'Grup berhasil dihubungkan ke keluarga.',
+    'balance_hidden' => 'Saldo tidak ditampilkan di grup ini. Gunakan chat pribadi atau ubah pengaturan keluarga di web.',
+    'invalid_correction' => 'Koreksi tidak dikenali. Coba ubah 45rb, kategori makan, dompet bca, tanggal kemarin, catatan bensin motor, atau hapus.',
+    'incomplete' => 'Lengkapi nominal, kategori, dan dompet sebelum menyimpan. Gunakan tombol pilihan atau reply pesan ini.',
+    'no_undo' => 'Tidak ada transaksi milikmu yang dapat dibatalkan dalam 24 jam terakhir.',
+    'deleted' => 'Transaksi dihapus.',
+    'choose_family' => 'Pilih keluarga untuk chat pribadi:',
+    'family_changed' => 'Keluarga chat pribadi telah diganti. Keluarga aktif di web tetap sama.',
+    'receipt_wait' => 'Struk sedang dibaca. Hasilnya tetap draft sampai kamu menekan Simpan. Tinjau di :url',
+    'receipt_ready' => 'Struk siap ditinjau: :merchant · :amount. Koreksi melalui reply atau buka :url',
+    'receipt_failed' => 'Struk belum dapat dibaca. Buka :url untuk melihat hasil dan mencoba kembali.',
+    'file_invalid' => 'File tidak valid atau melebihi batas ukuran struk.',
+    'empty' => 'Belum ada data untuk ditampilkan.',
+    'help' => "Contoh: bensin 50rb @tunai !transportasi\nBeberapa baris menjadi beberapa transaksi.\nDi grup gunakan /c atau mention bot.\n/saldo /hariini /minggu /bulan /budget /terakhir /undo /laporan [YYYY-MM] /keluarga\nKirim foto atau dokumen struk (caption /struk di grup). Hasil baca perlu dikonfirmasi.\nReply preview untuk koreksi nominal, kategori, dompet, tanggal, catatan, atau hapus.",
+];
