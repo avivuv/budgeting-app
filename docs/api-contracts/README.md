@@ -1,5 +1,7 @@
 # API Contract per Fitur
 
+Fase 5: [Super Admin](admin.md) · [Skenario admin](../test-cases/admin.md) · [Cleanup terjadwal](../test-cases/cleanup.md).
+
 Kontrak = **janji bentuk request & response** setiap endpoint, ditulis per fitur sebelum/bersamaan dengan implementasi. Dipakai oleh:
 
 - **Frontend SPA & Android** — tahu persis apa yang dikirim dan diterima tanpa membaca kode backend.

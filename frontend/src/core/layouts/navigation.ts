@@ -17,6 +17,7 @@ export type NavItem = {
     href?: string;
     /** Hidden unless the active family grants it (BR-B09). */
     requires?: 'write' | 'manage';
+    superAdmin?: boolean;
 };
 
 export type Navigation = {

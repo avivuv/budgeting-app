@@ -104,13 +104,13 @@ Detail & alasan: [18-api-first-migration.md](18-api-first-migration.md). Web Ine
 - ✅ **M5 Bersih-bersih** — selesai 30 Nov 2026: SPA pindah dari `/app` ke `/` (`Route::fallback` → `SpaController`, path `api/*` tetap 404 JSON; PWA `manifest`/`sw.js`/`offline.html` dari build SPA di root; tautan lama `/app/...` dialihkan 301 ke path yang sama); Fortify headless (`views: false`, home `/`, link reset password ke halaman SPA `/reset-password/{token}`, link verifikasi email → `/?verified=1`); paket `inertiajs/inertia-laravel`, `laravel/wayfinder`, `spatie/laravel-typescript-transformer` + atribut `#[TypeScript]` dihapus, begitu juga `resources/js`, `resources/css`, Blade `app.blade.php`, middleware Inertia/tampilan, controller web Ganti keluarga & Tampilan dan test web Fortify lama (dicakup test API AUTH/SET); arch test baru: tidak ada Inertia/Wayfinder di `app/`, satu-satunya controller web = `SpaController`; `package.json` root kini hanya Playwright + format/lint (`pnpm run dev/build` meneruskan ke `frontend/`); spec E2E tanpa akhiran `.spa`, semua login sendiri (project `setup` dihapus), spec HP ikut; CI tanpa build Vite lama; docs 10/12/15/17/18 & kontrak diperbarui
 - 🎯 Setelah M2: API lengkap → aplikasi Android bisa mulai dikerjakan
 
-## Fase 5 — Otomasi, Data & Super Admin
+## Fase 5 — Otomasi, Data & Super Admin ✅ 26 Des 2026
 
 - ✅ Transaksi berulang + pengingat tagihan (BR-G01…G04): `recurring_rules`, `RecurringScheduleCalculator`, `RecurringRuleService`, `RecurringSchedulerService` (`recurring:process` harian 06:00), API `/api/v1/recurring` (+ konfirmasi "Sudah dibayar" idempoten, jeda otomatis saat dompet/kategori arsip), dan SPA `modules/recurring`
 - ✅ Ringkasan mingguan/bulanan terjadwal (email/web): `ScheduledSummaryService` (`summaries:send` harian 07:00, mingguan tiap Senin, bulanan tiap awal periode BR-D01, idempoten per periode), `ScheduledSummaryNotification` (database + email), API `GET/PATCH /api/v1/family/settings`, preferensi di halaman Anggota & link laporan dari notifikasi (`ScheduledSummaryTest` SUM-01…23)
 - ✅ Export seluruh data keluarga & hapus keluarga/akun (BR-I08): `FamilyExportService` (`GET /api/v1/family/export` ZIP berisi `family.json`, `transactions.csv`, dan file struk), `FamilyService::deleteFamily` (`DELETE /api/v1/families/{family}` soft delete 30 hari dengan konfirmasi password & pindah keluarga aktif anggota), activity log, serta kartu Data & keluarga di SPA `Members.vue` (`FamilyDataTest` FDT-01…25)
-- ⬜ Panel Super Admin (keluarga, kuota, suspend)
-- ⬜ Cleanup terjadwal (struk ditolak/kedaluwarsa, keluarga dihapus)
+- ✅ Panel Super Admin: SPA `/admin/families` (pencarian, filter status, pagination, kuota scan, suspend/aktif), API `GET/PATCH /api/v1/admin/families`, middleware global tanpa keluarga aktif, ability token, audit aktor; kontrak & skenario ADM-01…08, API test dan E2E desktop/ukuran layar HP.
+- ✅ Cleanup terjadwal: `families:purge` harian 03:00 (satu server, tanpa overlap), keluarga soft-deleted ≥30 hari beserta data relasional, notifikasi web, activity, dan file struk dihapus tanpa menghapus akun global; metadata dipertahankan saat penghapusan file gagal. `receipts:expire` juga mencakup keluarga suspended/soft-deleted. Skenario CLN-01…05.
 
 ## Fase 6 — Telegram Bot
 

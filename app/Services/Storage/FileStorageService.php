@@ -40,8 +40,8 @@ class FileStorageService
 
     public function delete(?string $path): void
     {
-        if ($path !== null) {
-            $this->disk()->delete($path);
+        if ($path !== null && $this->disk()->exists($path) && ! $this->disk()->delete($path)) {
+            throw new RuntimeException('Gagal menghapus file struk.');
         }
     }
 

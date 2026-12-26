@@ -184,6 +184,8 @@ Content-Type: application/json
 
 ## 5. Struktur Kode
 
+Administrasi global: `GET /admin/families` (daftar, cari, filter, pagination) dan `PATCH /admin/families/{family}` (kuota bulanan, suspend/aktif). Hanya Super Admin, tidak memakai keluarga aktif; kontrak lengkap di [admin.md](api-contracts/admin.md). `GET /me` menyertakan boolean `is_super_admin`.
+
 ```
 app/Http/Controllers/Api/V1/{Domain}/   # TransactionController, WalletController, AuthController, ...
 app/Http/Requests/Api/V1/{Domain}/

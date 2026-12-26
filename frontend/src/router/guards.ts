@@ -14,6 +14,7 @@ export type GuardState = {
     authenticated: boolean;
     emailVerified: boolean;
     hasFamily: boolean;
+    superAdmin?: boolean;
 };
 
 export function decide(
@@ -39,8 +40,12 @@ export function decide(
         return { name: 'verify-email' };
     }
 
+    if (meta.superAdmin && !state.superAdmin) {
+        return { name: 'home' };
+    }
+
     if (meta.family !== false && !state.hasFamily) {
-        return { name: 'onboarding' };
+        return { name: state.superAdmin ? 'admin.families' : 'onboarding' };
     }
 
     return true;

@@ -10,6 +10,9 @@ export function useNavigation() {
     const router = useRouter();
 
     function allowed(item: NavItem): boolean {
+        if (item.superAdmin && !session.user?.is_super_admin) {
+            return false;
+        }
         return item.requires === undefined || session.can(item.requires);
     }
 

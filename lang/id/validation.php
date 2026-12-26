@@ -171,6 +171,8 @@ return [
     ],
 
     'attributes' => [
+        'receipt_quota_monthly' => 'kuota scan bulanan',
+        'suspended' => 'status penangguhan',
         'name' => 'nama',
         'email' => 'email',
         'password' => 'password',

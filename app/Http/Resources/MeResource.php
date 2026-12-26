@@ -36,6 +36,7 @@ class MeResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'email_verified' => $this->email_verified_at !== null,
+            'is_super_admin' => $this->is_super_admin,
             'two_factor_enabled' => $this->resource->hasEnabledTwoFactorAuthentication(),
             'appearance' => $this->appearance->value,
             /** @var int|null */

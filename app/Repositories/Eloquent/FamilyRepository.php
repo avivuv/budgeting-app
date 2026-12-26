@@ -99,6 +99,11 @@ class FamilyRepository extends BaseRepository implements FamilyRepositoryInterfa
         return $this->query()->whereNull('suspended_at')->orderBy('id')->get();
     }
 
+    public function cleanupFamilies(): Collection
+    {
+        return $this->query()->withTrashed()->orderBy('id')->get();
+    }
+
     public function softDelete(Family $family): void
     {
         $members = $family->members()->get();

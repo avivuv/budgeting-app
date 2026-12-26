@@ -14,6 +14,25 @@ const ready: GuardState = {
 };
 
 describe('route guard', () => {
+    it('restricts admin pages and opens them without a family for global admins', () => {
+        expect(
+            decide(
+                { superAdmin: true, family: false },
+                ready,
+                '/admin/families',
+            ),
+        ).toEqual({ name: 'home' });
+        expect(
+            decide(
+                { superAdmin: true, family: false },
+                { ...ready, hasFamily: false, superAdmin: true },
+                '/admin/families',
+            ),
+        ).toBe(true);
+        expect(
+            decide({}, { ...ready, hasFamily: false, superAdmin: true }, '/'),
+        ).toEqual({ name: 'admin.families' });
+    });
     it('sends signed-out visitors to login and remembers where they were going', () => {
         expect(decide({}, signedOut, '/?period=2026-10')).toEqual({
             name: 'login',

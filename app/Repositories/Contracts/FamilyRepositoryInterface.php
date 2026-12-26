@@ -56,6 +56,9 @@ interface FamilyRepositoryInterface extends BaseRepositoryInterface
      */
     public function activeFamilies(): Collection;
 
+    /** @return Collection<int, Family> Including suspended and soft-deleted tenants for retention. */
+    public function cleanupFamilies(): Collection;
+
     /**
      * Soft-delete a family and reassign active family for affected members (BR-I08).
      */

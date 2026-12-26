@@ -133,6 +133,10 @@ URL ngrok berubah setiap restart → jalankan ulang `telegram:set-webhook`. Guna
 
 ## 8. Backup & Monitoring
 
+- Retensi keluarga: `families:purge` berjalan harian 03:00 (satu server, tanpa overlap), menghapus permanen keluarga yang sudah soft-deleted selama 30 hari, seluruh data relasional, activity, dan file struk. Tidak menghapus akun global. File yang gagal dihapus mempertahankan metadata agar bisa dicoba ulang.
+- Cleanup struk: `receipts:expire` tiap jam, termasuk keluarga suspended dan soft-deleted; struk confirmed tidak dihapus oleh cleanup struk.
+- Panel Super Admin: `/admin/families`. Tetapkan flag hanya untuk akun administrator yang dipilih melalui terminal tepercaya, misalnya `php artisan tinker`, lalu `App\Models\User::where('email', 'email-admin-pilihan')->firstOrFail()->forceFill(['is_super_admin' => true])->save();`. Tidak ada endpoint publik untuk memberikan hak ini. Akun E2E dibuat hanya pada database E2E.
+
 - Backup: `php artisan backup:run` (DB + file upload) dijadwalkan harian 02:00; simpan salinan di luar laptop.
 - Activity log: `activitylog:clean` berjalan harian 01:00, menghapus entri > 30 hari.
 - Debug: Laravel Telescope di `http://budgeting-app.test/telescope` (hanya `APP_ENV=local`).

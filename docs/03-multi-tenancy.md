@@ -109,6 +109,8 @@ Implementasi: Policy per model + middleware `EnsureFamilyRole:admin`. Helper `$u
 
 Super Admin adalah flag global `users.is_super_admin`, tidak terkait keluarga.
 
+Panel SPA `/admin/families` memakai API `/api/v1/admin/families` yang dilindungi `EnsureSuperAdmin` dan ability token. Route ini tidak menjalankan middleware keluarga, sehingga administrator tanpa keluarga aktif tetap bisa mengelola kuota dan suspend. Akses lintas keluarga hanya di `Repositories/Eloquent/Admin/AdminFamilyRepository`; anggota biasa tetap melalui scope tenant. Lihat [kontrak admin](api-contracts/admin.md).
+
 ## 5. Siklus Hidup Keluarga
 
 1. **Registrasi** → wizard: buat keluarga (nama, zona waktu) → `FamilyService::create` membuat pivot owner, **dompet default** (Tunai) dan **kategori default**.

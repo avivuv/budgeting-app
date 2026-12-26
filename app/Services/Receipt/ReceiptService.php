@@ -362,7 +362,7 @@ class ReceiptService
     {
         $total = ['expired' => 0, 'files_deleted' => 0];
 
-        foreach ($this->families->all() as $family) {
+        foreach ($this->families->cleanupFamilies() as $family) {
             $result = $this->tenant->run($family, fn (): array => $this->cleanup());
             $total['expired'] += $result['expired'];
             $total['files_deleted'] += $result['files_deleted'];

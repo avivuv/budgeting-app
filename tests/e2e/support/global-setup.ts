@@ -33,4 +33,5 @@ export default function globalSetup(): void {
         '--force',
         '--no-interaction',
     ]);
+    run(['tests/e2e/support/seed-admin.php']);
 }

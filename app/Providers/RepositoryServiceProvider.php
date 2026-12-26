@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Repositories\Contracts\ActivityRepositoryInterface;
+use App\Repositories\Contracts\AdminFamilyRepositoryInterface;
 use App\Repositories\Contracts\BudgetRepositoryInterface;
 use App\Repositories\Contracts\CategoryRepositoryInterface;
 use App\Repositories\Contracts\FamilyRepositoryInterface;
@@ -18,6 +19,7 @@ use App\Repositories\Contracts\UsageLogRepositoryInterface;
 use App\Repositories\Contracts\UserRepositoryInterface;
 use App\Repositories\Contracts\WalletRepositoryInterface;
 use App\Repositories\Eloquent\ActivityRepository;
+use App\Repositories\Eloquent\Admin\AdminFamilyRepository;
 use App\Repositories\Eloquent\BudgetRepository;
 use App\Repositories\Eloquent\CategoryRepository;
 use App\Repositories\Eloquent\FamilyRepository;
@@ -40,6 +42,7 @@ class RepositoryServiceProvider extends ServiceProvider
      * @var array<class-string, class-string>
      */
     public array $bindings = [
+        AdminFamilyRepositoryInterface::class => AdminFamilyRepository::class,
         UserRepositoryInterface::class => UserRepository::class,
         FamilyRepositoryInterface::class => FamilyRepository::class,
         WalletRepositoryInterface::class => WalletRepository::class,

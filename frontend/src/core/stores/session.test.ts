@@ -17,6 +17,7 @@ const me = (overrides: Partial<Me> = {}): Me => ({
     email: 'ayah@budgeting.test',
     email_verified: true,
     two_factor_enabled: false,
+    is_super_admin: false,
     appearance: 'system',
     current_family_id: 1,
     families: [

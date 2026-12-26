@@ -22,5 +22,6 @@ it('schedules backup, backup cleanup and activity log retention daily', function
         'activitylog:clean --force' => '0 1 * * *',
         'backup:clean' => '30 1 * * *',
         'backup:run' => '0 2 * * *',
+        'families:purge' => '0 3 * * *',
     ]);
 });

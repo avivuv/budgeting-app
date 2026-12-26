@@ -5,6 +5,38 @@
  */
 
 export interface paths {
+    "/admin/families": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.admin.families.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/families/{family}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["v1.admin.families.update"];
+        trace?: never;
+    };
     "/me/tokens": {
         parameters: {
             query?: never;
@@ -1069,6 +1101,16 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AdminFamilyResource */
+        AdminFamilyResource: {
+            id: number;
+            name: string;
+            slug: string;
+            members_count: number;
+            receipt_quota_monthly: number;
+            suspended_at: string | null;
+            created_at: string | null;
+        };
         /**
          * ApiTokenRequest
          * @description POST /me/tokens: a named token, read-only unless can_write.
@@ -1370,6 +1412,7 @@ export interface components {
             name: string;
             email: string;
             email_verified: boolean;
+            is_super_admin: boolean;
             two_factor_enabled: boolean;
             /** @enum {string} */
             appearance: "system" | "light" | "dark";
@@ -1766,6 +1809,11 @@ export interface components {
         TwoFactorCodeRequest: {
             code: string;
         };
+        /** UpdateAdminFamilyRequest */
+        UpdateAdminFamilyRequest: {
+            receipt_quota_monthly?: number;
+            suspended?: boolean;
+        };
         /**
          * UploadReceiptRequest
          * @description Receipt or proof of payment upload (BR-H11).
@@ -1921,6 +1969,89 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    "v1.admin.families.index": {
+        parameters: {
+            query?: {
+                search?: string | null;
+                status?: "active" | "suspended" | null;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `AdminFamilyResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdminFamilyResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.admin.families.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                family: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateAdminFamilyRequest"];
+            };
+        };
+        responses: {
+            /** @description `AdminFamilyResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdminFamilyResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "v1.me.tokens.index": {
         parameters: {
             query?: never;

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\Account\ApiTokenController;
 use App\Http\Controllers\Api\V1\Account\ProfileController;
 use App\Http\Controllers\Api\V1\Account\SecurityController;
+use App\Http\Controllers\Api\V1\Admin\AdminFamilyController;
 use App\Http\Controllers\Api\V1\Auth\PasswordController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\SessionController;
@@ -22,6 +23,7 @@ use App\Http\Controllers\Api\V1\Savings\SavingGoalController;
 use App\Http\Controllers\Api\V1\Transaction\TransactionController;
 use App\Http\Controllers\Api\V1\Wallet\WalletController;
 use App\Http\Middleware\EnsureIdempotency;
+use App\Http\Middleware\EnsureSuperAdmin;
 use Illuminate\Support\Facades\Route;
 use Laravel\Passkeys\Http\Controllers\PasskeyLoginController;
 
@@ -52,6 +54,16 @@ Route::prefix('v1/auth')->name('api.v1.auth.')->group(function () {
     Route::post('token', [TokenController::class, 'store'])->middleware('throttle:login')->name('token.store');
     Route::delete('token', [TokenController::class, 'destroy'])->middleware('auth:sanctum')->name('token.destroy');
 });
+
+// Global administration must work without an active tenant, including suspended families.
+Route::prefix('v1/admin')->name('api.v1.admin.')
+    ->middleware(['auth:sanctum', EnsureSuperAdmin::class, 'throttle:api'])
+    ->group(function () {
+        Route::get('families', [AdminFamilyController::class, 'index'])
+            ->middleware('abilities:read')->name('families.index');
+        Route::patch('families/{family}', [AdminFamilyController::class, 'update'])
+            ->whereNumber('family')->middleware('abilities:write')->name('families.update');
+    });
 
 // Profile of the signed-in user; works before the user has a family.
 Route::get('v1/me', MeController::class)

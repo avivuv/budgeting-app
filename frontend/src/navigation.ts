@@ -8,6 +8,7 @@ import {
     Repeat,
     ScanLine,
     Settings,
+    Shield,
     Target,
     Tags,
     Users,
@@ -32,6 +33,12 @@ const reports = {
 
 export const navigation: Navigation = {
     main: [
+        {
+            title: 'Super Admin',
+            icon: Shield,
+            to: { name: 'admin.families' },
+            superAdmin: true,
+        },
         home,
         transactions,
         {

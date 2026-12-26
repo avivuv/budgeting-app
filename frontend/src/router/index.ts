@@ -3,6 +3,7 @@ import type { RouteRecordRaw } from 'vue-router';
 import { APP_BASE } from '@/core/lib/paths';
 import { useSession } from '@/core/stores/session';
 import { authRoutes } from '@/modules/auth';
+import { adminRoutes } from '@/modules/admin';
 import { budgetRoutes } from '@/modules/budgets';
 import { categoryRoutes } from '@/modules/categories';
 import { dashboardRoutes } from '@/modules/dashboard';
@@ -27,10 +28,12 @@ declare module 'vue-router' {
         guest?: boolean;
         verified?: boolean;
         family?: boolean;
+        superAdmin?: boolean;
     }
 }
 
 const routes: RouteRecordRaw[] = [
+    ...adminRoutes,
     ...authRoutes,
     ...onboardingRoutes,
     ...dashboardRoutes,
@@ -78,6 +81,7 @@ router.beforeEach(async (to) => {
             authenticated: session.isAuthenticated,
             emailVerified: session.user?.email_verified ?? false,
             hasFamily: session.currentFamilyId !== null,
+            superAdmin: session.user?.is_super_admin ?? false,
         },
         to.fullPath,
     );
